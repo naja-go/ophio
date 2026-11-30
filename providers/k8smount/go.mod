@@ -1,11 +1,11 @@
-module github.com/knadh/koanf/providers/k8smount
+module github.com/naja-go/ophio/providers/k8smount
 
 go 1.25
 
 require (
 	github.com/fsnotify/fsnotify v1.9.0
-	github.com/knadh/koanf/maps v0.1.2
-	github.com/knadh/koanf/v2 v2.3.4
+	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
 	github.com/stretchr/testify v1.11.1
 )
 
@@ -18,3 +18,7 @@ require (
 	golang.org/x/sys v0.13.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/naja-go/ophio/maps => ../../maps
+
+replace github.com/naja-go/ophio => ../..

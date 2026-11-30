@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-// Global koanf instance. Use . as the key path delimiter. This can be / or anything.
+// Global ophio instance. Use . as the key path delimiter. This can be / or anything.
 var (
-	k      = koanf.New(".")
+	k      = ophio.New(".")
 	parser = json.Parser()
 )
 
@@ -23,13 +23,13 @@ func main() {
 
 	// Structure to unmarshal nested conf to.
 	type childStruct struct {
-		Name       string            `koanf:"name"`
-		Type       string            `koanf:"type"`
-		Empty      map[string]string `koanf:"empty"`
+		Name       string            `ophio:"name"`
+		Type       string            `ophio:"type"`
+		Empty      map[string]string `ophio:"empty"`
 		GrandChild struct {
-			Ids []int `koanf:"ids"`
-			On  bool  `koanf:"on"`
-		} `koanf:"grandchild1"`
+			Ids []int `ophio:"ids"`
+			On  bool  `ophio:"on"`
+		} `ophio:"grandchild1"`
 	}
 
 	var out childStruct
@@ -40,7 +40,7 @@ func main() {
 
 	// Unmarshal with advanced config.
 	out = childStruct{}
-	k.UnmarshalWithConf("parent1.child1", &out, koanf.UnmarshalConf{Tag: "koanf"})
+	k.UnmarshalWithConf("parent1.child1", &out, ophio.UnmarshalConf{Tag: "ophio"})
 	fmt.Println(out)
 
 	// Marshal the instance back to JSON.

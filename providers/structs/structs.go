@@ -1,5 +1,5 @@
-// Package structs implements a koanf.Provider that takes a struct and tag
-// and returns a nested config map (using fatih/structs) to provide it to koanf.
+// Package structs implements a ophio.Provider that takes a struct and tag
+// and returns a nested config map (using fatih/structs) to provide it to ophio.
 package structs
 
 import (
@@ -7,7 +7,7 @@ import (
 
 	"github.com/fatih/structs"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 // Structs implements a structs provider.
@@ -18,13 +18,13 @@ type Structs struct {
 }
 
 // Provider returns a provider that takes a struct and a struct tag
-// and uses structs to parse and provide it to koanf.
+// and uses structs to parse and provide it to ophio.
 func Provider(s any, tag string) *Structs {
 	return &Structs{s: s, tag: tag}
 }
 
 // ProviderWithDelim returns a provider that takes a struct and a struct tag
-// along with a delim and uses structs to parse and provide it to koanf.
+// along with a delim and uses structs to parse and provide it to ophio.
 func ProviderWithDelim(s any, tag, delim string) *Structs {
 	return &Structs{s: s, tag: tag, delim: delim}
 }

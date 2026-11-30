@@ -4,13 +4,13 @@ import (
 	"log"
 	"os"
 
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/appconfig/v2"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/appconfig"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	provider, err := appconfig.Provider(appconfig.Config{
@@ -38,7 +38,7 @@ func main() {
 		}
 
 		log.Println("config changed. Reloading ...")
-		k = koanf.New(".")
+		k = ophio.New(".")
 		k.Load(provider, json.Parser())
 		k.Print()
 	})

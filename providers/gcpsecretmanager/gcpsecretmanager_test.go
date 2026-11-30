@@ -8,7 +8,7 @@ import (
 
 	secretmanager "cloud.google.com/go/secretmanager/apiv1"
 	"cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/api/option"
@@ -113,7 +113,7 @@ func TestRead(t *testing.T) {
 func TestReadDelim(t *testing.T) {
 	p := ProviderWithClient(Config{Project: "my-project", Delim: "_"}, newClient(t, newFakeServer()))
 
-	k := koanf.New(".")
+	k := ophio.New(".")
 	require.NoError(t, k.Load(p, nil))
 	assert.Equal(t, "localhost", k.String("db.host"))
 	assert.Equal(t, "s3cr3t", k.String("db.password"))

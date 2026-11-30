@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v2"
 )
@@ -21,7 +21,7 @@ func TestCliFlag(t *testing.T) {
 
 			fmt.Printf("x: %v\n", x)
 
-			k := koanf.New(".")
+			k := ophio.New(".")
 			err = k.Load(p, nil)
 
 			fmt.Printf("k.All(): %v\n", k.All())
@@ -50,7 +50,7 @@ func TestCliFlag(t *testing.T) {
 					require.NotEmpty(t, x)
 					fmt.Printf("x: %s\n", x)
 
-					k := koanf.New(".")
+					k := ophio.New(".")
 					err = k.Load(p, nil)
 
 					fmt.Printf("k.All(): %v\n", k.All())
@@ -100,7 +100,7 @@ func TestCliFlagParentFlagsInSubcommand(t *testing.T) {
 								&cli.StringFlag{Name: "name"},
 							},
 							Action: func(ctx *cli.Context) error {
-								k := koanf.New(".")
+								k := ophio.New(".")
 								require.NoError(t, k.Load(Provider(ctx, "."), nil))
 								all = k.All()
 								return nil

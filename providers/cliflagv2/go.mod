@@ -1,10 +1,10 @@
-module github.com/knadh/koanf/providers/cliflagv2
+module github.com/naja-go/ophio/providers/cliflagv2
 
 go 1.23.0
 
 require (
-	github.com/knadh/koanf/maps v0.1.2
-	github.com/knadh/koanf/v2 v2.1.2
+	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
 	github.com/stretchr/testify v1.9.0
 	github.com/urfave/cli/v2 v2.27.6
 )
@@ -20,3 +20,7 @@ require (
 	github.com/xrash/smetrics v0.0.0-20240521201337-686a1a2994c1 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/naja-go/ophio/maps => ../../maps
+
+replace github.com/naja-go/ophio => ../..

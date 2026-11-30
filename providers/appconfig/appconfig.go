@@ -1,5 +1,5 @@
-// Package appconfig implements a koanf.Provider for AWS AppConfig
-// and provides it to koanf to be parsed by a koanf.Parser.
+// Package appconfig implements a ophio.Provider for AWS AppConfig
+// and provides it to ophio to be parsed by a ophio.Parser.
 package appconfig
 
 import (

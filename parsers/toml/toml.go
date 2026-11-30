@@ -1,4 +1,4 @@
-// Package toml implements a koanf.Parser that parses TOML bytes as conf maps.
+// Package toml implements a ophio.Parser that parses TOML bytes as conf maps.
 package toml
 
 import (

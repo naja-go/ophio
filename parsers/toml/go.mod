@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/toml/v2
+module github.com/naja-go/ophio/parsers/toml
 
 go 1.23.0
 

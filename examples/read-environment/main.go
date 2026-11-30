@@ -8,13 +8,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/env/v2"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/env"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-var k = koanf.New(".")
+var k = ophio.New(".")
 
 // Run this example:
 //
@@ -46,7 +46,7 @@ func main() {
 	// only "parent1.child1.name" remains.
 	//
 	// The optional EnvironFunc can be used to control what environment
-	// variables are read by Koanf. In this example, we ensure that the time
+	// variables are read by Ophio. In this example, we ensure that the time
 	// variable cannot be overridden by env vars.
 	k.Load(env.Provider(".", env.Opt{
 		Prefix: "MYVAR_",

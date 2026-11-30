@@ -7,7 +7,7 @@ import (
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets"
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 type Config struct {

@@ -11,7 +11,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
 	"github.com/aws/aws-sdk-go-v2/service/ssm/types"
 	"github.com/aws/smithy-go/middleware"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -108,7 +108,7 @@ func TestParameterStore(t *testing.T) {
 	client := ssm.NewFromConfig(c)
 
 	tests := map[string]struct {
-		provider koanf.Provider
+		provider ophio.Provider
 		want     map[string]any
 	}{
 		"get a parameter": {

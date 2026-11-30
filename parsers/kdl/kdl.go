@@ -1,4 +1,4 @@
-// Package kdl implements a koanf.Parser that parses KDL bytes as conf maps.
+// Package kdl implements a ophio.Parser that parses KDL bytes as conf maps.
 package kdl
 
 import (

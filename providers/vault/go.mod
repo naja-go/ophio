@@ -1,10 +1,10 @@
-module github.com/knadh/koanf/providers/vault/v2
+module github.com/naja-go/ophio/providers/vault
 
 go 1.25.0
 
 require (
 	github.com/hashicorp/vault/api v1.23.0
-	github.com/knadh/koanf/maps v0.1.2
+	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
 )
 
 require (
@@ -28,3 +28,5 @@ require (
 	golang.org/x/text v0.37.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 )
+
+replace github.com/naja-go/ophio/maps => ../../maps

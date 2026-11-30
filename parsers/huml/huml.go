@@ -1,4 +1,4 @@
-// Package huml implements a koanf.Parser that parses HUML bytes as conf maps.
+// Package huml implements a ophio.Parser that parses HUML bytes as conf maps.
 package huml
 
 import (

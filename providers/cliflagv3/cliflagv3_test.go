@@ -6,17 +6,17 @@ import (
 	"os"
 	"testing"
 
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
 )
 
-// mockKoanf is a mock implementation of KoanfIntf for testing.
-type mockKoanf struct {
+// mockOphio is a mock implementation of OphioIntf for testing.
+type mockOphio struct {
 	keys map[string]bool
 }
 
-func (m *mockKoanf) Exists(key string) bool {
+func (m *mockOphio) Exists(key string) bool {
 	return m.keys[key]
 }
 
@@ -31,7 +31,7 @@ func TestCliFlag(t *testing.T) {
 
 			fmt.Printf("x: %v\n", x)
 
-			k := koanf.New(".")
+			k := ophio.New(".")
 			err = k.Load(p, nil)
 
 			fmt.Printf("k.All(): %v\n", k.All())
@@ -60,7 +60,7 @@ func TestCliFlag(t *testing.T) {
 					require.NotEmpty(t, x)
 					fmt.Printf("x: %s\n", x)
 
-					k := koanf.New(".")
+					k := ophio.New(".")
 					err = k.Load(p, nil)
 
 					fmt.Printf("k.All(): %v\n", k.All())
@@ -138,7 +138,7 @@ func TestCliFlagDefaults(t *testing.T) {
 		cliApp := cli.Command{
 			Name: "app",
 			Action: func(ctx context.Context, cmd *cli.Command) error {
-				km := &mockKoanf{keys: map[string]bool{
+				km := &mockOphio{keys: map[string]bool{
 					"app.color": true,
 				}}
 				p := ProviderWithConfig(cmd, ".", &Config{KeyMap: km})
@@ -182,7 +182,7 @@ func TestCliFlagParentFlagsInSubcommand(t *testing.T) {
 						&cli.StringFlag{Name: "config", Value: "sub.yaml"},
 					},
 					Action: func(ctx context.Context, cmd *cli.Command) error {
-						k := koanf.New(".")
+						k := ophio.New(".")
 						require.NoError(t, k.Load(Provider(cmd, "."), nil))
 						all = k.All()
 						return nil

@@ -1,5 +1,5 @@
-// Package rawbytes implements a koanf.Provider that takes a []byte slice
-// and provides it to koanf to be parsed by a koanf.Parser.
+// Package rawbytes implements a ophio.Provider that takes a []byte slice
+// and provides it to ophio to be parsed by a ophio.Parser.
 package rawbytes
 
 import (
@@ -12,7 +12,7 @@ type RawBytes struct {
 }
 
 // Provider returns a provider that takes a raw []byte slice to be parsed
-// by a koanf.Parser parser. This should be a nested conf map, like the
+// by a ophio.Parser parser. This should be a nested conf map, like the
 // contents of a raw JSON config file.
 func Provider(b []byte) *RawBytes {
 	r := &RawBytes{b: make([]byte, len(b))}

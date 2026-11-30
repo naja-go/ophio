@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/providers/consul/v2
+module github.com/naja-go/ophio/providers/consul
 
 go 1.23.0
 

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/knadh/koanf/providers/k8smount"
+	"github.com/naja-go/ophio/providers/k8smount"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

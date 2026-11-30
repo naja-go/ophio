@@ -1,4 +1,4 @@
-// Package kiln implements a koanf.Provider that reads encrypted environment
+// Package kiln implements a ophio.Provider that reads encrypted environment
 // variables from kiln-encrypted files as conf maps.
 package kiln
 

@@ -1,4 +1,4 @@
-// Package dotenv implements a koanf.Parser that parses DOTENV bytes as conf maps.
+// Package dotenv implements a ophio.Parser that parses DOTENV bytes as conf maps.
 package dotenv
 
 import (
@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/joho/godotenv"
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 // DotEnv implements a DOTENV parser.

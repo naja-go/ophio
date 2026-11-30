@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/hcl
+module github.com/naja-go/ophio/parsers/hcl
 
 go 1.23.0
 

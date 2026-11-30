@@ -10,18 +10,18 @@ import (
 	"strings"
 	"time"
 
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/etcd/v2"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/etcd"
+	"github.com/naja-go/ophio/providers/file"
 
 	clientv3 "go.etcd.io/etcd/client/v3"
 )
 
 var (
-	kData  = koanf.New(".")
-	kReq   = koanf.New(".")
-	kCheck = koanf.New(".")
+	kData  = ophio.New(".")
+	kReq   = ophio.New(".")
+	kCheck = ophio.New(".")
 )
 
 func main() {

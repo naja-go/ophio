@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/nestedtext
+module github.com/naja-go/ophio/parsers/nestedtext
 
 go 1.23.0
 

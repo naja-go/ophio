@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/jsonc
+module github.com/naja-go/ophio/parsers/jsonc
 
 go 1.23.0
 

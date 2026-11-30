@@ -1,4 +1,4 @@
-package koanf
+package ophio
 
 import (
 	"bytes"
@@ -14,12 +14,12 @@ import (
 	"time"
 
 	"github.com/go-viper/mapstructure/v2"
-	"github.com/knadh/koanf/maps"
 	"github.com/mitchellh/copystructure"
+	"github.com/naja-go/ophio/maps"
 )
 
-// Koanf is the configuration apparatus.
-type Koanf struct {
+// Ophio is the configuration apparatus.
+type Ophio struct {
 	confMap     map[string]any
 	confMapFlat map[string]any
 	keyMap      KeyMap
@@ -27,7 +27,7 @@ type Koanf struct {
 	mu          sync.RWMutex
 }
 
-// Conf is the Koanf configuration.
+// Conf is the Ophio configuration.
 type Conf struct {
 	// Delim is the delimiter to use
 	// when specifying config key paths, for instance a . for `parent.child.key`
@@ -53,7 +53,7 @@ type KeyMap map[string][]string
 // Unmarshal() to unmarshal conf maps into arbitrary structs.
 type UnmarshalConf struct {
 	// Tag is the struct field tag to unmarshal.
-	// If empty, DecoderConfig.TagName (`koanf`) is used.
+	// If empty, DecoderConfig.TagName (`ophio`) is used.
 	Tag string
 
 	// If this is set to true, instead of unmarshalling nested structures
@@ -61,9 +61,9 @@ type UnmarshalConf struct {
 	// a flat struct. For example:
 	// ```
 	// type MyStuff struct {
-	// 	Child1Name string `koanf:"parent1.child1.name"`
-	// 	Child2Name string `koanf:"parent2.child2.name"`
-	// 	Type       string `koanf:"json"`
+	// 	Child1Name string `ophio:"parent1.child1.name"`
+	// 	Child2Name string `ophio:"parent2.child2.name"`
+	// 	Type       string `ophio:"json"`
 	// }
 	// ```
 	FlatPaths bool
@@ -74,19 +74,19 @@ type UnmarshalConf struct {
 	DecoderConfig *mapstructure.DecoderConfig
 }
 
-// New returns a new instance of Koanf. delim is the delimiter to use
+// New returns a new instance of Ophio. delim is the delimiter to use
 // when specifying config key paths, for instance a . for `parent.child.key`
 // or a / for `parent/child/key`.
-func New(delim string) *Koanf {
+func New(delim string) *Ophio {
 	return NewWithConf(Conf{
 		Delim:       delim,
 		StrictMerge: false,
 	})
 }
 
-// NewWithConf returns a new instance of Koanf based on the Conf.
-func NewWithConf(conf Conf) *Koanf {
-	return &Koanf{
+// NewWithConf returns a new instance of Ophio based on the Conf.
+func NewWithConf(conf Conf) *Ophio {
+	return &Ophio{
 		confMap:     make(map[string]any),
 		confMapFlat: make(map[string]any),
 		keyMap:      make(KeyMap),
@@ -98,7 +98,7 @@ func NewWithConf(conf Conf) *Koanf {
 // in which case pa (Parser) can be nil, or raw bytes to be parsed, where a Parser
 // can be provided to parse. Additionally, options can be passed which modify the
 // load behavior, such as passing a custom merge function.
-func (ko *Koanf) Load(p Provider, pa Parser, opts ...Option) error {
+func (op *Ophio) Load(p Provider, pa Parser, opts ...Option) error {
 	var (
 		mp  map[string]any
 		err error
@@ -127,149 +127,149 @@ func (ko *Koanf) Load(p Provider, pa Parser, opts ...Option) error {
 		}
 	}
 
-	return ko.merge(mp, newOptions(opts))
+	return op.merge(mp, newOptions(opts))
 }
 
 // Keys returns the slice of all flattened keys in the loaded configuration
 // sorted alphabetically.
-func (ko *Koanf) Keys() []string {
-	ko.mu.RLock()
-	out := make([]string, 0, len(ko.confMapFlat))
-	for k := range ko.confMapFlat {
+func (op *Ophio) Keys() []string {
+	op.mu.RLock()
+	out := make([]string, 0, len(op.confMapFlat))
+	for k := range op.confMapFlat {
 		out = append(out, k)
 	}
-	ko.mu.RUnlock()
+	op.mu.RUnlock()
 	sort.Strings(out)
 	return out
 }
 
 // KeyMap returns a map of flattened keys and the individual parts of the
 // key as slices. eg: "parent.child.key" => ["parent", "child", "key"].
-func (ko *Koanf) KeyMap() KeyMap {
-	ko.mu.RLock()
-	out := make(KeyMap, len(ko.keyMap))
-	for key, parts := range ko.keyMap {
+func (op *Ophio) KeyMap() KeyMap {
+	op.mu.RLock()
+	out := make(KeyMap, len(op.keyMap))
+	for key, parts := range op.keyMap {
 		out[key] = make([]string, len(parts))
 		copy(out[key], parts)
 	}
-	ko.mu.RUnlock()
+	op.mu.RUnlock()
 	return out
 }
 
 // All returns a map of all flattened key paths and their values.
 // Note that it uses maps.Copy to create a deep copy. Numbers keep the
 // type the parser gave them: JSON numbers are float64.
-func (ko *Koanf) All() map[string]any {
-	ko.mu.RLock()
-	defer ko.mu.RUnlock()
-	return maps.Copy(ko.confMapFlat)
+func (op *Ophio) All() map[string]any {
+	op.mu.RLock()
+	defer op.mu.RUnlock()
+	return maps.Copy(op.confMapFlat)
 }
 
 // Raw returns a copy of the full raw conf map.
 // Note that it uses maps.Copy to create a deep copy. Numbers keep the
 // type the parser gave them: JSON numbers are float64.
-func (ko *Koanf) Raw() map[string]any {
-	ko.mu.RLock()
-	defer ko.mu.RUnlock()
-	return maps.Copy(ko.confMap)
+func (op *Ophio) Raw() map[string]any {
+	op.mu.RLock()
+	defer op.mu.RUnlock()
+	return maps.Copy(op.confMap)
 }
 
 // Sprint returns a key -> value string representation
 // of the config map with keys sorted alphabetically.
-func (ko *Koanf) Sprint() string {
+func (op *Ophio) Sprint() string {
 	b := bytes.Buffer{}
-	keys := ko.Keys()
-	ko.mu.RLock()
+	keys := op.Keys()
+	op.mu.RLock()
 	for _, k := range keys {
-		v := ko.confMapFlat[k]
+		v := op.confMapFlat[k]
 		fmt.Fprintf(&b, "%s -> %v\n", k, v)
 	}
-	ko.mu.RUnlock()
+	op.mu.RUnlock()
 	return b.String()
 }
 
 // Print prints a key -> value string representation
 // of the config map with keys sorted alphabetically.
-func (ko *Koanf) Print() {
-	fmt.Print(ko.Sprint())
+func (op *Ophio) Print() {
+	fmt.Print(op.Sprint())
 }
 
 // Cut cuts the config map at a given key path into a sub map and
-// returns a new Koanf instance with the cut config map loaded.
+// returns a new Ophio instance with the cut config map loaded.
 // For instance, if the loaded config has a path that looks like
-// parent.child.sub.a.b, `Cut("parent.child")` returns a new Koanf
+// parent.child.sub.a.b, `Cut("parent.child")` returns a new Ophio
 // instance with the config map `sub.a.b` where everything above
 // `parent.child` are cut out.
-func (ko *Koanf) Cut(path string) *Koanf {
+func (op *Ophio) Cut(path string) *Ophio {
 	out := make(map[string]any)
 
 	// Cut only makes sense if the requested key path is a map.
-	if v, ok := ko.Get(path).(map[string]any); ok {
+	if v, ok := op.Get(path).(map[string]any); ok {
 		out = v
 	}
 
-	n := NewWithConf(ko.conf)
+	n := NewWithConf(op.conf)
 	_ = n.merge(out, new(options))
 	return n
 }
 
-// Copy returns a copy of the Koanf instance.
-func (ko *Koanf) Copy() *Koanf {
-	return ko.Cut("")
+// Copy returns a copy of the Ophio instance.
+func (op *Ophio) Copy() *Ophio {
+	return op.Cut("")
 }
 
-// Merge merges the config map of a given Koanf instance into
+// Merge merges the config map of a given Ophio instance into
 // the current instance.
-func (ko *Koanf) Merge(in *Koanf) error {
-	return ko.merge(in.Raw(), new(options))
+func (op *Ophio) Merge(in *Ophio) error {
+	return op.merge(in.Raw(), new(options))
 }
 
-// MergeAt merges the config map of a given Koanf instance into
+// MergeAt merges the config map of a given Ophio instance into
 // the current instance as a sub map, at the given key path.
 // If all or part of the key path is missing, it will be created.
 // If the key path is `""`, this is equivalent to Merge.
-func (ko *Koanf) MergeAt(in *Koanf, path string) error {
+func (op *Ophio) MergeAt(in *Ophio, path string) error {
 	// No path. Merge the two config maps.
 	if path == "" {
-		return ko.Merge(in)
+		return op.Merge(in)
 	}
 
 	// Unflatten the config map with the given key path.
 	n := maps.Unflatten(map[string]any{
 		path: in.Raw(),
-	}, ko.conf.Delim)
+	}, op.conf.Delim)
 
-	return ko.merge(n, new(options))
+	return op.merge(n, new(options))
 }
 
 // Set sets the value at a specific key.
-func (ko *Koanf) Set(key string, val any) error {
+func (op *Ophio) Set(key string, val any) error {
 	// Unflatten the config map with the given key path.
 	n := maps.Unflatten(map[string]any{
 		key: val,
-	}, ko.conf.Delim)
+	}, op.conf.Delim)
 
-	return ko.merge(n, new(options))
+	return op.merge(n, new(options))
 }
 
 // Marshal takes a Parser implementation and marshals the config map into bytes,
 // for example, to TOML or JSON bytes.
-func (ko *Koanf) Marshal(p Parser) ([]byte, error) {
-	return p.Marshal(ko.Raw())
+func (op *Ophio) Marshal(p Parser) ([]byte, error) {
+	return p.Marshal(op.Raw())
 }
 
 // Unmarshal unmarshals a given key path into the given struct using
 // the mapstructure lib. If no path is specified, the whole map is unmarshalled.
-// `koanf` is the struct field tag used to match field names. To customize,
+// `ophio` is the struct field tag used to match field names. To customize,
 // use UnmarshalWithConf(). It uses the mitchellh/mapstructure package.
-func (ko *Koanf) Unmarshal(path string, o any) error {
-	return ko.UnmarshalWithConf(path, o, UnmarshalConf{})
+func (op *Ophio) Unmarshal(path string, o any) error {
+	return op.UnmarshalWithConf(path, o, UnmarshalConf{})
 }
 
 // UnmarshalWithConf is like Unmarshal but takes configuration params in UnmarshalConf.
 // See mitchellh/mapstructure's DecoderConfig for advanced customization
 // of the unmarshal behaviour.
-func (ko *Koanf) UnmarshalWithConf(path string, o any, c UnmarshalConf) error {
+func (op *Ophio) UnmarshalWithConf(path string, o any, c UnmarshalConf) error {
 	var dc mapstructure.DecoderConfig
 	if c.DecoderConfig != nil {
 		dc = *c.DecoderConfig
@@ -285,7 +285,7 @@ func (ko *Koanf) UnmarshalWithConf(path string, o any, c UnmarshalConf) error {
 	if c.Tag != "" {
 		dc.TagName = c.Tag
 	} else if dc.TagName == "" {
-		dc.TagName = "koanf"
+		dc.TagName = "ophio"
 	}
 
 	d, err := mapstructure.NewDecoder(&dc)
@@ -294,10 +294,10 @@ func (ko *Koanf) UnmarshalWithConf(path string, o any, c UnmarshalConf) error {
 	}
 
 	// Unmarshal using flat key paths.
-	mp := ko.Get(path)
+	mp := op.Get(path)
 	if c.FlatPaths {
 		if f, ok := mp.(map[string]any); ok {
-			fmp, _ := maps.Flatten(f, nil, ko.conf.Delim)
+			fmp, _ := maps.Flatten(f, nil, op.conf.Delim)
 			mp = fmp
 		}
 	}
@@ -308,47 +308,47 @@ func (ko *Koanf) UnmarshalWithConf(path string, o any, c UnmarshalConf) error {
 // Delete removes all nested values from a given path.
 // Clears all keys/values if no path is specified.
 // Every empty, key on the path, is recursively deleted.
-func (ko *Koanf) Delete(path string) {
-	ko.mu.Lock()
-	defer ko.mu.Unlock()
+func (op *Ophio) Delete(path string) {
+	op.mu.Lock()
+	defer op.mu.Unlock()
 
 	// No path. Erase the entire map.
 	if path == "" {
-		ko.confMap = make(map[string]any)
-		ko.confMapFlat = make(map[string]any)
-		ko.keyMap = make(KeyMap)
+		op.confMap = make(map[string]any)
+		op.confMapFlat = make(map[string]any)
+		op.keyMap = make(KeyMap)
 		return
 	}
 
 	// Does the path exist?
-	p, ok := ko.keyMap[path]
+	p, ok := op.keyMap[path]
 	if !ok {
 		return
 	}
-	maps.Delete(ko.confMap, p)
+	maps.Delete(op.confMap, p)
 
 	// Update the flattened version as well.
-	ko.confMapFlat, ko.keyMap = maps.Flatten(ko.confMap, nil, ko.conf.Delim)
-	ko.keyMap = populateKeyParts(ko.keyMap, ko.conf.Delim)
+	op.confMapFlat, op.keyMap = maps.Flatten(op.confMap, nil, op.conf.Delim)
+	op.keyMap = populateKeyParts(op.keyMap, op.conf.Delim)
 }
 
 // Get returns the raw, uncast any value of a given key path
 // in the config map. If the key path does not exist, nil is returned.
-func (ko *Koanf) Get(path string) any {
+func (op *Ophio) Get(path string) any {
 	// No path. Return the whole conf map.
 	if path == "" {
-		return ko.Raw()
+		return op.Raw()
 	}
 
 	// Does the path exist?
-	ko.mu.RLock()
-	defer ko.mu.RUnlock()
+	op.mu.RLock()
+	defer op.mu.RUnlock()
 
-	p, ok := ko.keyMap[path]
+	p, ok := op.keyMap[path]
 	if !ok {
 		return nil
 	}
-	res := maps.Search(ko.confMap, p)
+	res := maps.Search(op.confMap, p)
 
 	// Non-reference types are okay to return directly.
 	// Other types are deep copied with maps.Copy or copystructure,
@@ -375,24 +375,24 @@ func (ko *Koanf) Get(path string) any {
 	return out
 }
 
-// Slices returns a list of Koanf instances constructed from the value
+// Slices returns a list of Ophio instances constructed from the value
 // at path. It accepts []map[string]any or []any containing map[string]any
 // elements. Non-slice elements are skipped.
-func (ko *Koanf) Slices(path string) []*Koanf {
-	out := []*Koanf{}
+func (op *Ophio) Slices(path string) []*Ophio {
+	out := []*Ophio{}
 	if path == "" {
 		return out
 	}
 
-	switch v := ko.Get(path).(type) {
+	switch v := op.Get(path).(type) {
 	case []map[string]any:
 		for _, mp := range v {
-			out = ko.appendMap(mp, out)
+			out = op.appendMap(mp, out)
 		}
 	case []any:
 		for _, item := range v {
 			if mp, ok := item.(map[string]any); ok {
-				out = ko.appendMap(mp, out)
+				out = op.appendMap(mp, out)
 			}
 		}
 	}
@@ -401,20 +401,20 @@ func (ko *Koanf) Slices(path string) []*Koanf {
 }
 
 // Exists returns true if the given key path exists in the conf map.
-func (ko *Koanf) Exists(path string) bool {
-	ko.mu.RLock()
-	_, ok := ko.keyMap[path]
-	ko.mu.RUnlock()
+func (op *Ophio) Exists(path string) bool {
+	op.mu.RLock()
+	_, ok := op.keyMap[path]
+	op.mu.RUnlock()
 	return ok
 }
 
 // MapKeys returns a sorted string list of keys in a map addressed by the
 // given path. If the path is not a map, an empty string slice is
 // returned.
-func (ko *Koanf) MapKeys(path string) []string {
+func (op *Ophio) MapKeys(path string) []string {
 	var (
 		out = []string{}
-		o   = ko.Get(path)
+		o   = op.Get(path)
 	)
 	if o == nil {
 		return out
@@ -442,45 +442,45 @@ func (ko *Koanf) MapKeys(path string) []string {
 	return out
 }
 
-// Delim returns delimiter in used by this instance of Koanf.
-func (ko *Koanf) Delim() string {
-	return ko.conf.Delim
+// Delim returns delimiter in used by this instance of Ophio.
+func (op *Ophio) Delim() string {
+	return op.conf.Delim
 }
 
-func (ko *Koanf) merge(c map[string]any, opts *options) error {
-	ko.mu.Lock()
+func (op *Ophio) merge(c map[string]any, opts *options) error {
+	op.mu.Lock()
 
 	maps.IntfaceKeysToStrings(c)
 	if opts.merge != nil {
 		// Deep-copy confMap so the custom merge function can safely call
-		// ko.Get*() methods (which acquire a read lock) without deadlocking.
-		dest := maps.Copy(ko.confMap)
+		// op.Get*() methods (which acquire a read lock) without deadlocking.
+		dest := maps.Copy(op.confMap)
 
-		ko.mu.Unlock()
+		op.mu.Unlock()
 		err := opts.merge(c, dest)
-		ko.mu.Lock()
+		op.mu.Lock()
 
 		if err != nil {
-			ko.mu.Unlock()
+			op.mu.Unlock()
 			return err
 		}
-		ko.confMap = dest
-	} else if ko.conf.StrictMerge {
-		dest := maps.Copy(ko.confMap)
+		op.confMap = dest
+	} else if op.conf.StrictMerge {
+		dest := maps.Copy(op.confMap)
 		if err := maps.MergeStrict(c, dest); err != nil {
-			ko.mu.Unlock()
+			op.mu.Unlock()
 			return err
 		}
-		ko.confMap = dest
+		op.confMap = dest
 	} else {
-		maps.Merge(c, ko.confMap)
+		maps.Merge(c, op.confMap)
 	}
 
 	// Maintain a flattened version as well.
-	ko.confMapFlat, ko.keyMap = maps.Flatten(ko.confMap, nil, ko.conf.Delim)
-	ko.keyMap = populateKeyParts(ko.keyMap, ko.conf.Delim)
+	op.confMapFlat, op.keyMap = maps.Flatten(op.confMap, nil, op.conf.Delim)
+	op.keyMap = populateKeyParts(op.keyMap, op.conf.Delim)
 
-	ko.mu.Unlock()
+	op.mu.Unlock()
 	return nil
 }
 
@@ -615,7 +615,7 @@ func populateKeyParts(m KeyMap, delim string) KeyMap {
 // strings (including fixed 24-hour days) and encoding.TextUnmarshaler, preserving
 // the marshaled representation of custom string types.
 //
-// Use this hook in a custom mapstructure.DecoderConfig to retain koanf's default
+// Use this hook in a custom mapstructure.DecoderConfig to retain ophio's default
 // conversions. WeaklyTypedInput is a separate option and must be set to true to
 // retain the default weak typing behaviour.
 func DefaultDecodeHook() mapstructure.DecodeHookFunc {
@@ -694,9 +694,9 @@ func TextUnmarshalerHookFunc() mapstructure.DecodeHookFuncType {
 	}
 }
 
-// appendMap creates new Koanf instances from a map returns a slice of Koanf instances.
-func (ko *Koanf) appendMap(mp map[string]any, out []*Koanf) []*Koanf {
-	k := NewWithConf(ko.conf)
+// appendMap creates new Ophio instances from a map returns a slice of Ophio instances.
+func (op *Ophio) appendMap(mp map[string]any, out []*Ophio) []*Ophio {
+	k := NewWithConf(op.conf)
 	_ = k.merge(mp, new(options))
 	return append(out, k)
 }

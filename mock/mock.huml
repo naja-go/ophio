@@ -2,7 +2,7 @@
 # This demonstrates various HUML syntax features
 
 # Basic key-value pairs
-app_name: "koanf-huml-test"
+app_name: "ophio-huml-test"
 version: "1.0.0"
 debug: true
 port: 8080

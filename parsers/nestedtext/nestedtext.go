@@ -1,4 +1,4 @@
-// Package nestedtext implements a koanf Parser that parses NestedText bytes as conf maps.
+// Package nestedtext implements a ophio Parser that parses NestedText bytes as conf maps.
 package nestedtext
 
 import (

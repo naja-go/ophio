@@ -1,6 +1,6 @@
-package koanf
+package ophio
 
-// options contains options to modify the behavior of Koanf.Load.
+// options contains options to modify the behavior of Ophio.Load.
 type options struct {
 	merge func(a, b map[string]any) error
 }
@@ -12,7 +12,7 @@ func newOptions(opts []Option) *options {
 	return o
 }
 
-// Option is a generic type used to modify the behavior of Koanf.Load.
+// Option is a generic type used to modify the behavior of Ophio.Load.
 type Option func(*options)
 
 // apply the given options.
@@ -22,7 +22,7 @@ func (o *options) apply(opts []Option) {
 	}
 }
 
-// WithMergeFunc is an option to modify the merge behavior of Koanf.Load.
+// WithMergeFunc is an option to modify the merge behavior of Ophio.Load.
 // If unset, the default merge function is used.
 //
 // The merge function is expected to merge map src into dest (left to right).

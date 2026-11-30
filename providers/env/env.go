@@ -1,4 +1,4 @@
-// Package env implements a koanf.Provider that reads environment
+// Package env implements a ophio.Provider that reads environment
 // variables as conf maps.
 package env
 
@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 // Env implements an environment variables provider.

@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/kdl
+module github.com/naja-go/ophio/parsers/kdl
 
 go 1.23.0
 

@@ -1,4 +1,4 @@
-// Package parameterstore implements a koanf.Provider for AWS Systems Manager Parameter Store.
+// Package parameterstore implements a ophio.Provider for AWS Systems Manager Parameter Store.
 package parameterstore
 
 import (
@@ -7,7 +7,7 @@ import (
 
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 // Input is a constraint that permits any input type

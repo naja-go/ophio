@@ -1,5 +1,5 @@
-// Package file implements a koanf.Provider that reads raw bytes
-// from files on disk to be used with a koanf.Parser to parse
+// Package file implements a ophio.Provider that reads raw bytes
+// from files on disk to be used with a ophio.Parser to parse
 // into conf maps.
 package file
 

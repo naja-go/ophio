@@ -1,12 +1,12 @@
-// Package confmap implements a koanf.Provider that takes nested
+// Package confmap implements a ophio.Provider that takes nested
 // and flat map[string]any config maps and provides them
-// to koanf.
+// to ophio.
 package confmap
 
 import (
 	"errors"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 // Confmap implements a raw map[string]any provider.
