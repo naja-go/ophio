@@ -182,7 +182,7 @@ func (ko *Koanf) Sprint() string {
 	ko.mu.RLock()
 	for _, k := range keys {
 		v := ko.confMapFlat[k]
-		b.WriteString(fmt.Sprintf("%s -> %v\n", k, v))
+		fmt.Fprintf(&b, "%s -> %v\n", k, v)
 	}
 	ko.mu.RUnlock()
 	return b.String()
@@ -364,7 +364,7 @@ func (ko *Koanf) Get(path string) any {
 	}
 
 	// Skip nil pointers before copying.
-	if rv := reflect.ValueOf(res); rv.Kind() == reflect.Ptr && rv.IsNil() {
+	if rv := reflect.ValueOf(res); rv.Kind() == reflect.Pointer && rv.IsNil() {
 		return res
 	}
 
