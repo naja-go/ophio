@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
-	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 	github.com/nats-io/nats-server/v2 v2.11.12
 	github.com/nats-io/nats.go v1.52.0
 	github.com/stretchr/testify v1.8.4

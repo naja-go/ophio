@@ -5,7 +5,7 @@ go 1.23.0
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.18.0
 	github.com/Azure/azure-sdk-for-go/sdk/security/keyvault/azsecrets v1.3.1
-	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 )
 
 require (

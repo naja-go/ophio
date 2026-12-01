@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/hashicorp/vault/api v1.23.0
-	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 )
 
 require (

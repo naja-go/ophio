@@ -8,7 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/ssm v1.58.2
 	github.com/aws/smithy-go v1.22.3
 	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
-	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 	github.com/stretchr/testify v1.8.4
 )
 
