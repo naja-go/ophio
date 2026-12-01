@@ -17,12 +17,12 @@ func posflagCallback(key string, value string) (string, any) {
 
 func TestLoad(t *testing.T) {
 	assert := func(t *testing.T, op *ophio.Ophio) {
-		require.Equal(t, op.String("key.one-example"), "val1")
-		require.Equal(t, op.String("key.two_example"), "val2")
-		require.Equal(t, op.Strings("key.strings"), []string{"1", "2", "3"})
-		require.Equal(t, op.Int("key.int"), 123)
-		require.Equal(t, op.Ints("key.ints"), []int{1, 2, 3})
-		require.Equal(t, op.Float64("key.float"), 123.123)
+		require.Equal(t, val[string](op, "key.one-example"), "val1")
+		require.Equal(t, val[string](op, "key.two_example"), "val2")
+		require.Equal(t, val[[]string](op, "key.strings"), []string{"1", "2", "3"})
+		require.Equal(t, val[int](op, "key.int"), 123)
+		require.Equal(t, val[[]int](op, "key.ints"), []int{1, 2, 3})
+		require.Equal(t, val[float64](op, "key.float"), 123.123)
 	}
 
 	fs := &pflag.FlagSet{}
@@ -54,11 +54,11 @@ func TestLoad(t *testing.T) {
 		return key, val
 	})
 	require.Nil(t, k.Load(p, nil), nil)
-	require.Equal(t, k.String("key.one-example"), "val1")
-	require.Equal(t, k.String("key.two_example"), "val2")
-	require.Equal(t, k.String("key.int"), "123")
-	require.Equal(t, k.String("key.ints"), "[1,2,3]")
-	require.Equal(t, k.String("key.float"), "")
+	require.Equal(t, val[string](k, "key.one-example"), "val1")
+	require.Equal(t, val[string](k, "key.two_example"), "val2")
+	require.Equal(t, val[string](k, "key.int"), "123")
+	require.Equal(t, val[string](k, "key.ints"), "[1,2,3]")
+	require.Equal(t, val[string](k, "key.float"), "")
 }
 
 func TestIssue90(t *testing.T) {

@@ -58,7 +58,7 @@ func TestWatchFile(t *testing.T) {
 	select {
 	case err := <-changedC:
 		require.NoError(t, err)
-		assert.Equal("name2", k.String("parent.name"), "file watch reload didn't change config")
+		assert.Equal("name2", val[string](k, "parent.name"), "file watch reload didn't change config")
 	case <-time.After(10 * time.Second):
 		assert.Fail("timeout waiting for file watch trigger")
 	}
@@ -175,7 +175,7 @@ func TestWatchFileSymlink(t *testing.T) {
 		}
 		// Reload the config.
 		k.Load(f, yaml.Parser())
-		changedC <- k.String("type")
+		changedC <- val[string](k, "type")
 		wg.Done()
 	})
 
@@ -257,7 +257,7 @@ func TestWatchFileDirectorySymlink(t *testing.T) {
 		}
 		// Reload the config.
 		k.Load(f, yaml.Parser())
-		changedC <- k.String("type")
+		changedC <- val[string](k, "type")
 		wg.Done()
 	})
 
@@ -400,7 +400,7 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 			case <-done:
 				return
 			default:
-				value := k.String("rpc")
+				value := val[string](k, "rpc")
 				reads := atomic.AddInt64(&totalReads, 1)
 				if value == "" {
 					atomic.AddInt64(&emptyCount, 1)

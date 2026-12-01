@@ -6,7 +6,6 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/naja-go/ophio"
 	"github.com/naja-go/ophio/parsers/json"
@@ -67,7 +66,7 @@ func main() {
 		},
 	}), nil)
 
-	fmt.Println("name is =", k.String("parent1.child1.name"))
-	fmt.Println("time is =", k.Time("time", time.DateOnly))
-	fmt.Println("ids are =", k.Strings("parent1.child1.grandchild1.ids"))
+	fmt.Println("name is =", k.Get("parent1.child1.name"))
+	fmt.Println("time is =", k.Get("time"))
+	fmt.Println("ids are =", k.Get("parent1.child1.grandchild1.ids"))
 }

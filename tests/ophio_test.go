@@ -336,7 +336,7 @@ func TestLoadMergeYamlJson(t *testing.T) {
 		"error loading file")
 
 	// checking that there is no issues with expecting it to be an []int64
-	v := k.Int64s("intbools")
+	v := val[[]int64](k, "intbools")
 	assert.Len(v, 3)
 
 	defer func() {
@@ -345,7 +345,7 @@ func TestLoadMergeYamlJson(t *testing.T) {
 		}
 	}()
 
-	v2 := k.MustInt64s("intbools")
+	v2 := val[[]int64](k, "intbools")
 	assert.Len(v2, 3)
 }
 
@@ -362,7 +362,7 @@ func TestLoadMergeJsonYaml(t *testing.T) {
 		"error loading file")
 
 	// checking that there is no issues with expecting it to be an []float64
-	v := k.Float64s("intbools")
+	v := val[[]float64](k, "intbools")
 	assert.Len(v, 3)
 
 	defer func() {
@@ -371,7 +371,7 @@ func TestLoadMergeJsonYaml(t *testing.T) {
 		}
 	}()
 
-	v2 := k.MustFloat64s("intbools")
+	v2 := val[[]float64](k, "intbools")
 	assert.Len(v2, 3)
 }
 
@@ -390,8 +390,8 @@ func TestLoadMerge(t *testing.T) {
 
 		// The 'type' fields in different file types have different values.
 		// As each subsequent file is loaded, the previous value should be overridden.
-		assert.Equal(c.typeName, k.String("type"), "types don't match")
-		assert.Equal(c.typeName, k.String("parent1.child1.type"), "types don't match")
+		assert.Equal(c.typeName, val[string](k, "type"), "types don't match")
+		assert.Equal(c.typeName, val[string](k, "parent1.child1.type"), "types don't match")
 	}
 
 	// Load env provider and override value.
@@ -405,7 +405,7 @@ func TestLoadMerge(t *testing.T) {
 	}), nil)
 
 	assert.Nil(err, "error loading env")
-	assert.Equal("env", k.String("parent1.child1.type"), "types don't match")
+	assert.Equal("env", val[string](k, "parent1.child1.type"), "types don't match")
 
 	// Test the env provider than can mutate the value to upper case
 	err = k.Load(env.Provider(".", env.Opt{
@@ -416,21 +416,21 @@ func TestLoadMerge(t *testing.T) {
 	}), nil)
 
 	assert.Nil(err, "error loading env with value")
-	assert.Equal("ENV", k.String("parent1.child1.type"), "types don't match")
+	assert.Equal("ENV", val[string](k, "parent1.child1.type"), "types don't match")
 
 	// Override with the confmap provider.
 	k.Load(confmap.Provider(map[string]any{
 		"parent1.child1.type": "confmap",
 		"type":                "confmap",
 	}, "."), nil)
-	assert.Equal("confmap", k.String("parent1.child1.type"), "types don't match")
-	assert.Equal("confmap", k.String("type"), "types don't match")
+	assert.Equal("confmap", val[string](k, "parent1.child1.type"), "types don't match")
+	assert.Equal("confmap", val[string](k, "type"), "types don't match")
 
 	// Override with the rawbytes provider.
 	assert.Nil(k.Load(rawbytes.Provider([]byte(`{"type": "rawbytes", "parent1": {"child1": {"type": "rawbytes"}}}`)), json.Parser()),
 		"error loading raw bytes")
-	assert.Equal("rawbytes", k.String("parent1.child1.type"), "types don't match")
-	assert.Equal("rawbytes", k.String("type"), "types don't match")
+	assert.Equal("rawbytes", val[string](k, "parent1.child1.type"), "types don't match")
+	assert.Equal("rawbytes", val[string](k, "type"), "types don't match")
 }
 
 func TestFlags(t *testing.T) {
@@ -460,11 +460,11 @@ func TestFlags(t *testing.T) {
 	{
 		k := def.Copy()
 		assert.Nil(k.Load(posflag.Provider(f, ".", k), nil), "error loading posflag")
-		assert.Equal("flag", k.String("parent1.child1.type"), "types don't match")
-		assert.Equal("flag", k.String("flagkey"), "value doesn't match")
-		assert.NotEqual("flag", k.String("parent1.name"), "value doesn't match")
-		assert.Equal([]string{"a", "b", "c"}, k.Strings("stringslice"), "value doesn't match")
-		assert.Equal([]int{1, 2, 3}, k.Ints("intslice"), "value doesn't match")
+		assert.Equal("flag", val[string](k, "parent1.child1.type"), "types don't match")
+		assert.Equal("flag", val[string](k, "flagkey"), "value doesn't match")
+		assert.NotEqual("flag", val[string](k, "parent1.name"), "value doesn't match")
+		assert.Equal([]string{"a", "b", "c"}, val[[]string](k, "stringslice"), "value doesn't match")
+		assert.Equal([]int{1, 2, 3}, val[[]int](k, "intslice"), "value doesn't match")
 	}
 
 	// Test the posflag provider can mutate the value to upper case
@@ -473,16 +473,16 @@ func TestFlags(t *testing.T) {
 		assert.Nil(k.Load(posflag.ProviderWithValue(f, ".", nil, func(k string, v string) (string, any) {
 			return strings.Replace(strings.ToLower(k), "prefix_", "", -1), strings.ToUpper(v)
 		}), nil), "error loading posflag")
-		assert.Equal("FLAG", k.String("parent1.child1.type"), "types don't match")
+		assert.Equal("FLAG", val[string](k, "parent1.child1.type"), "types don't match")
 	}
 
 	// Test without passing the Ophio instance where default values will not merge.
 	{
 		k := def.Copy()
 		assert.Nil(k.Load(posflag.Provider(f, ".", nil), nil), "error loading posflag")
-		assert.Equal("flag", k.String("parent1.child1.type"), "types don't match")
-		assert.Equal("", k.String("flagkey"), "value doesn't match")
-		assert.NotEqual("", k.String("parent1.name"), "value doesn't match")
+		assert.Equal("flag", val[string](k, "parent1.child1.type"), "types don't match")
+		assert.Equal("", val[string](k, "flagkey"), "value doesn't match")
+		assert.NotEqual("", val[string](k, "parent1.name"), "value doesn't match")
 	}
 
 	// Override with the basicflag provider.
@@ -493,8 +493,8 @@ func TestFlags(t *testing.T) {
 		bf.String("parent2.child2.name", "override-default", "")
 		bf.Set("parent1.child1.type", "basicflag")
 		assert.Nil(k.Load(basicflag.Provider(bf, "."), nil), "error loading basicflag")
-		assert.Equal("basicflag", k.String("parent1.child1.type"), "types don't match")
-		assert.Equal("override-default", k.String("parent2.child2.name"), "basicflag default value override failed")
+		assert.Equal("basicflag", val[string](k, "parent1.child1.type"), "types don't match")
+		assert.Equal("override-default", val[string](k, "parent2.child2.name"), "basicflag default value override failed")
 	}
 
 	// No default-value override behaviour.
@@ -505,8 +505,8 @@ func TestFlags(t *testing.T) {
 		bf.String("parent2.child2.name", "override-default", "")
 		bf.Set("parent2.child2.name", "custom")
 		assert.Nil(k.Load(basicflag.Provider(bf, ".", &basicflag.Opt{KeyMap: def}), nil), "error loading basicflag")
-		assert.Equal("child1", k.String("parent1.child1.name"), "basicflag default overwrote")
-		assert.Equal("custom", k.String("parent2.child2.name"), "basicflag set failed")
+		assert.Equal("child1", val[string](k, "parent1.child1.name"), "basicflag default overwrote")
+		assert.Equal("custom", val[string](k, "parent2.child2.name"), "basicflag set failed")
 	}
 
 	// Override with the basicflag provider.
@@ -517,8 +517,8 @@ func TestFlags(t *testing.T) {
 		bf.String("parent2.child2.name", "override-default", "")
 		bf.Set("parent1.child1.type", "basicflag")
 		assert.Nil(k.Load(basicflag.ProviderWithValue(bf, ".", nil), nil), "error loading basicflag")
-		assert.Equal("basicflag", k.String("parent1.child1.type"), "types don't match")
-		assert.Equal("override-default", k.String("parent2.child2.name"), "basicflag default value override failed")
+		assert.Equal("basicflag", val[string](k, "parent1.child1.type"), "types don't match")
+		assert.Equal("override-default", val[string](k, "parent2.child2.name"), "basicflag default value override failed")
 	}
 
 	// No default-value override behaviour.
@@ -529,8 +529,8 @@ func TestFlags(t *testing.T) {
 		bf.String("parent2.child2.name", "override-default", "")
 		bf.Set("parent2.child2.name", "custom")
 		assert.Nil(k.Load(basicflag.ProviderWithValue(bf, ".", nil, def), nil), "error loading basicflag")
-		assert.Equal("child1", k.String("parent1.child1.name"), "basicflag default overwrote")
-		assert.Equal("custom", k.String("parent2.child2.name"), "basicflag set failed")
+		assert.Equal("child1", val[string](k, "parent1.child1.name"), "basicflag default overwrote")
+		assert.Equal("custom", val[string](k, "parent2.child2.name"), "basicflag set failed")
 	}
 
 	// Override with the basicflag provider.
@@ -540,7 +540,7 @@ func TestFlags(t *testing.T) {
 		bf.String("parent1.child1.type", "flag", "")
 		bf.Set("parent1.child1.type", "basicflag")
 		assert.Nil(k.Load(basicflag.Provider(bf, "."), nil), "error loading basicflag")
-		assert.Equal("basicflag", k.String("parent1.child1.type"), "types don't match")
+		assert.Equal("basicflag", val[string](k, "parent1.child1.type"), "types don't match")
 	}
 
 	// Test the basicflag provider can mutate the value to upper case
@@ -552,7 +552,7 @@ func TestFlags(t *testing.T) {
 		assert.Nil(k.Load(basicflag.ProviderWithValue(bf, ".", func(k string, v string) (string, any) {
 			return strings.Replace(strings.ToLower(k), "prefix_", "", -1), strings.ToUpper(v)
 		}), nil), "error loading basicflag")
-		assert.Equal("BASICFLAG", k.String("parent1.child1.type"), "types don't match")
+		assert.Equal("BASICFLAG", val[string](k, "parent1.child1.type"), "types don't match")
 	}
 }
 
@@ -649,7 +649,7 @@ func TestWithMergeFuncGetNoDeadlock(t *testing.T) {
 		defer close(done)
 		err := k.Load(rawbytes.Provider([]byte(`{"key":"new"}`)), json.Parser(), ophio.WithMergeFunc(func(src, dest map[string]any) error {
 			// Calling a typed getter inside the merge func must not deadlock.
-			_ = k.String("key")
+			_ = val[string](k, "key")
 			maps.Copy(dest, src)
 			return nil
 		}))
@@ -662,7 +662,7 @@ func TestWithMergeFuncGetNoDeadlock(t *testing.T) {
 		t.Fatal("deadlock: merge func calling GetString blocked for 5s")
 	}
 
-	assert.New(t).Equal("new", k.String("key"))
+	assert.New(t).Equal("new", val[string](k, "key"))
 }
 
 func TestMerge(t *testing.T) {
@@ -770,15 +770,15 @@ func TestMergeAt(t *testing.T) {
 	var (
 		expected = k.Cut("parent2")
 		rootData = map[string]any{
-			"name": k.String("parent2.name"),
-			"id":   k.Int("parent2.id"),
+			"name": val[string](k, "parent2.name"),
+			"id":   val[int](k, "parent2.id"),
 		}
 	)
 
 	// Get nested test data to merge at path
 	child2 := ophio.New(delim)
 	assert.Nil(child2.Load(confmap.Provider(map[string]any{
-		"name":  k.String("parent2.child2.name"),
+		"name":  val[string](k, "parent2.child2.name"),
 		"empty": k.Get("parent2.child2.empty"),
 	}, delim), nil))
 	grandChild := k.Cut("parent2.child2.grandchild2")
@@ -811,17 +811,17 @@ func TestSet(t *testing.T) {
 		"error loading file")
 
 	assert.Nil(k.Set("parent1.name", "new"))
-	assert.Equal(k.String("parent1.name"), "new")
+	assert.Equal(val[string](k, "parent1.name"), "new")
 
 	assert.Nil(k.Set("parent1.child1.name", 123))
-	assert.Equal(k.Int("parent1.child1.name"), 123)
+	assert.Equal(val[int](k, "parent1.child1.name"), 123)
 
 	assert.Nil(k.Set("parent1.child1.grandchild1.ids", []int{5}))
-	assert.Equal(k.Ints("parent1.child1.grandchild1.ids"), []int{5})
+	assert.Equal(val[[]int](k, "parent1.child1.grandchild1.ids"), []int{5})
 
 	assert.Nil(k.Set("parent1.child1.grandchild1", 123))
-	assert.Equal(k.Int("parent1.child1.grandchild1"), 123)
-	assert.Equal(k.Int("parent1.child1.grandchild1.ids"), 0)
+	assert.Equal(val[int](k, "parent1.child1.grandchild1"), 123)
+	assert.Equal(val[int](k, "parent1.child1.grandchild1.ids"), 0)
 
 	assert.Nil(k.Set("parent1.child1.grandchild1", map[string]any{"name": "new"}))
 	assert.Equal(k.Get("parent1.child1.grandchild1"), map[string]any{"name": "new"})
@@ -851,9 +851,9 @@ func TestMarshal(t *testing.T) {
 			fmt.Sprintf("error loading: %v", c.file))
 
 		// Check if values are intact.
-		assert.Equal(float64(1234), c.ophio.MustFloat64("parent1.id"))
-		assert.Equal([]string{"red", "blue", "orange"}, c.ophio.MustStrings("orphan"))
-		assert.Equal([]int64{1, 2, 3}, c.ophio.MustInt64s("parent1.child1.grandchild1.ids"))
+		assert.Equal(float64(1234), val[float64](c.ophio, "parent1.id"))
+		assert.Equal([]string{"red", "blue", "orange"}, val[[]string](c.ophio, "orphan"))
+		assert.Equal([]int64{1, 2, 3}, val[[]int64](c.ophio, "parent1.child1.grandchild1.ids"))
 	}
 }
 
@@ -913,8 +913,8 @@ func TestSlices(t *testing.T) {
 	assert.NotEmpty(slices, "got empty confmap slice")
 
 	for i, s := range slices {
-		assert.Equal(s.Int("value"), i+1)
-		assert.Equal(s.String("sub.value"), fmt.Sprintf("%d", i+1))
+		assert.Equal(val[int](s, "value"), i+1)
+		assert.Equal(val[string](s, "sub.value"), fmt.Sprintf("%d", i+1))
 	}
 }
 
@@ -934,10 +934,10 @@ func TestSlicesNativeMapSlice(t *testing.T) {
 
 	slices := k.Slices("servers")
 	require.Len(t, slices, 2, "Slices dropped a []map[string]any value")
-	assert.Equal("a", slices[0].String("host"))
-	assert.Equal(1, slices[0].Int("port"))
-	assert.Equal("b", slices[1].String("host"))
-	assert.Equal(2, slices[1].Int("port"))
+	assert.Equal("a", val[string](slices[0], "host"))
+	assert.Equal(1, val[int](slices[0], "port"))
+	assert.Equal("b", val[string](slices[1], "host"))
+	assert.Equal(2, val[int](slices[1], "port"))
 }
 
 func TestSlicesEdgeCases(t *testing.T) {
@@ -992,127 +992,13 @@ func TestSlicesCopyIsolation(t *testing.T) {
 			slices := k.Slices("servers")
 			require.Len(t, slices, 2)
 			assert.Equal(t, "/", slices[0].Delim())
-			assert.Equal(t, "original", slices[0].String("nested/host"))
+			assert.Equal(t, "original", val[string](slices[0], "nested/host"))
 
 			require.NoError(t, slices[0].Set("nested/host", "changed"))
-			assert.Equal(t, "changed", slices[0].String("nested/host"))
-			assert.Equal(t, "original", slices[1].String("nested/host"))
+			assert.Equal(t, "changed", val[string](slices[0], "nested/host"))
+			assert.Equal(t, "original", val[string](slices[1], "nested/host"))
 			assert.Equal(t, before, k.Get("servers"))
 		})
-	}
-}
-
-func TestGetTypes(t *testing.T) {
-	assert := assert.New(t)
-	for _, c := range cases {
-		assert.Equal(nil, c.ophio.Get("xxx"))
-		assert.Equal(make(map[string]any), c.ophio.Get("empty"))
-
-		// String and bytes.
-		assert.Equal([]byte{}, c.ophio.Bytes("xxxx"))
-		assert.Equal([]byte("parent1"), c.ophio.Bytes("parent1.name"))
-
-		assert.Equal("", c.ophio.String("xxxx"))
-		assert.Equal("parent1", c.ophio.String("parent1.name"))
-
-		assert.Equal([]string{}, c.ophio.Strings("xxxx"))
-		assert.Equal([]string{"red", "blue", "orange"}, c.ophio.Strings("orphan"))
-
-		assert.Equal(map[string]string{"key1": "val1", "key2": "val2", "key3": "val3"}, c.ophio.StringMap("parent1.strmap"))
-		assert.Equal(map[string][]string{"key1": {"val1", "val2", "val3"}, "key2": {"val4", "val5"}}, c.ophio.StringsMap("parent1.strsmap"))
-		assert.Equal(map[string]string{}, c.ophio.StringMap("xxxx"))
-		assert.Equal(map[string]string{}, c.ophio.StringMap("parent1.intmap"))
-
-		// Bools.
-		assert.Equal(false, c.ophio.Bool("xxxx"))
-		assert.Equal(false, c.ophio.Bool("type"))
-		assert.Equal(true, c.ophio.Bool("parent1.child1.grandchild1.on"))
-		assert.Equal(true, c.ophio.Bool("strbool"))
-
-		assert.Equal([]bool{}, c.ophio.Bools("xxxx"))
-		assert.Equal([]bool{true, false, true}, c.ophio.Bools("bools"))
-		assert.Equal([]bool{true, false, true}, c.ophio.Bools("intbools"))
-		assert.Equal([]bool{true, true, false}, c.ophio.Bools("strbools"))
-
-		assert.Equal(map[string]bool{"ok1": true, "ok2": true, "notok3": false}, c.ophio.BoolMap("parent1.boolmap"))
-		assert.Equal(map[string]bool{"key1": true, "key2": true, "key3": true}, c.ophio.BoolMap("parent1.intmap"))
-		assert.Equal(map[string]bool{}, c.ophio.BoolMap("xxxx"))
-
-		// Others.
-		assert.Equal(time.Duration(1234), c.ophio.Duration("parent1.id"))
-		assert.Equal(time.Duration(0), c.ophio.Duration("xxxx"))
-		assert.Equal(time.Second*3, c.ophio.Duration("duration"))
-
-		assert.Equal(time.Time{}, c.ophio.Time("xxxx", "2006-01-02"))
-		assert.Equal(time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC), c.ophio.Time("time", "2006-01-02"))
-
-		assert.Equal([]string{}, c.ophio.MapKeys("xxxx"), "map keys mismatch")
-		assert.Equal([]string{"bools", "duration", "empty", "intbools", "negative_int", "orphan", "parent1", "parent2", "strbool", "strbools", "time", "type"},
-			c.ophio.MapKeys(""), "map keys mismatch")
-		assert.Equal([]string{"key1", "key2", "key3"}, c.ophio.MapKeys("parent1.strmap"), "map keys mismatch")
-
-		// Attempt to parse int=1234 as a Unix timestamp.
-		assert.Equal(time.Date(1970, 1, 1, 0, 20, 34, 0, time.UTC), c.ophio.Time("parent1.id", "").UTC())
-	}
-}
-
-func TestTimeUnixEpoch(t *testing.T) {
-	for name, value := range map[string]any{
-		"int": 0, "int64": int64(0), "float64": float64(0), "string": "0",
-	} {
-		t.Run(name, func(t *testing.T) {
-			k := ophio.New(delim)
-			require.NoError(t, k.Load(confmap.Provider(map[string]any{"timestamp": value}, delim), nil))
-
-			want := time.Unix(0, 0)
-			assert.Equal(t, want, k.Time("timestamp", time.RFC3339))
-			assert.NotPanics(t, func() {
-				assert.Equal(t, want, k.MustTime("timestamp", time.RFC3339))
-			})
-		})
-	}
-}
-
-func TestMustGetTypes(t *testing.T) {
-	assert := assert.New(t)
-	for _, c := range cases {
-		// String and bytes.
-		assert.Panics(func() { c.ophio.MustBytes("xxxx") })
-		assert.Equal([]byte("parent1"), c.ophio.MustBytes("parent1.name"))
-
-		assert.Panics(func() { c.ophio.MustString("xxxx") })
-		assert.Equal("parent1", c.ophio.MustString("parent1.name"))
-
-		assert.Panics(func() { c.ophio.MustStrings("xxxx") })
-		assert.Equal([]string{"red", "blue", "orange"}, c.ophio.MustStrings("orphan"))
-
-		assert.Panics(func() { c.ophio.MustStringMap("xxxx") })
-		assert.Panics(func() { c.ophio.MustStringMap("parent1.intmap") })
-		assert.Equal(map[string]string{"key1": "val1", "key2": "val2", "key3": "val3"}, c.ophio.MustStringMap("parent1.strmap"))
-		assert.Equal(map[string][]string{"key1": {"val1", "val2", "val3"}, "key2": {"val4", "val5"}}, c.ophio.MustStringsMap("parent1.strsmap"))
-
-		// // Bools.
-		assert.Panics(func() { c.ophio.MustBools("xxxx") })
-		assert.Equal([]bool{true, false, true}, c.ophio.MustBools("bools"))
-		assert.Equal([]bool{true, false, true}, c.ophio.MustBools("intbools"))
-		assert.Equal([]bool{true, true, false}, c.ophio.MustBools("strbools"))
-
-		assert.Panics(func() { c.ophio.MustBoolMap("xxxx") })
-		assert.Equal(map[string]bool{"ok1": true, "ok2": true, "notok3": false}, c.ophio.MustBoolMap("parent1.boolmap"))
-		assert.Equal(map[string]bool{"key1": true, "key2": true, "key3": true}, c.ophio.MustBoolMap("parent1.intmap"))
-
-		// Others.
-		assert.Panics(func() { c.ophio.MustDuration("xxxx") })
-		assert.Equal(time.Duration(1234), c.ophio.MustDuration("parent1.id"))
-		assert.Equal(time.Second*3, c.ophio.MustDuration("duration"))
-		assert.Equal(time.Duration(-1234), c.ophio.MustDuration("negative_int"))
-
-		assert.Panics(func() { c.ophio.MustTime("xxxx", "2006-01-02") })
-		assert.Equal(time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC), c.ophio.MustTime("time", "2006-01-02"))
-
-		// // Attempt to parse int=1234 as a Unix timestamp.
-		assert.Panics(func() { c.ophio.MustTime("time", "2006") })
-		assert.Equal(time.Date(1970, 1, 1, 0, 20, 34, 0, time.UTC), c.ophio.MustTime("parent1.id", "").UTC())
 	}
 }
 
@@ -1127,109 +1013,6 @@ func TestDelete(t *testing.T) {
 		c.ophio.Delete("")
 		assert.Equal(false, c.ophio.Exists("duration"))
 		assert.Equal(false, c.ophio.Exists("empty"))
-	}
-}
-
-func TestGetStringsMap(t *testing.T) {
-	assert := assert.New(t)
-
-	k := ophio.New(delim)
-
-	k.Load(confmap.Provider(map[string]any{
-		"str": map[string]string{
-			"k1": "value",
-		},
-		"strs": map[string][]string{
-			"k1": {"value"},
-		},
-		"iface": map[string]any{
-			"k2": "value",
-		},
-		"ifaces": map[string][]any{
-			"k2": {"value"},
-		},
-		"ifaces2": map[string]any{
-			"k2": []any{"value"},
-		},
-		"ifaces3": map[string]any{
-			"k2": []string{"value"},
-		},
-	}, "."), nil)
-	assert.Equal(map[string]string{"k1": "value"}, k.StringMap("str"), "types don't match")
-	assert.Equal(map[string]string{"k2": "value"}, k.StringMap("iface"), "types don't match")
-	assert.Equal(map[string][]string{"k1": {"value"}}, k.StringsMap("strs"), "types don't match")
-	assert.Equal(map[string][]string{"k2": {"value"}}, k.StringsMap("ifaces"), "types don't match")
-	assert.Equal(map[string][]string{"k2": {"value"}}, k.StringsMap("ifaces2"), "types don't match")
-	assert.Equal(map[string][]string{"k2": {"value"}}, k.StringsMap("ifaces3"), "types don't match")
-}
-
-func TestGetStringsMapEmptySlices(t *testing.T) {
-	for _, tt := range []struct {
-		name  string
-		value any
-	}{
-		{"string_slices", map[string][]string{"empty": {}, "nil": nil}},
-		{"interface_slices", map[string][]any{"empty": {}, "nil": nil}},
-		{"interface_map", map[string]any{"empty": []any{}, "nil": []any(nil)}},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			k := ophio.New(delim)
-			require.NoError(t, k.Set("lists", tt.value))
-			want := map[string][]string{"empty": nil, "nil": nil}
-			require.Equal(t, want, k.StringsMap("lists"))
-			require.Equal(t, want, k.MustStringsMap("lists"))
-		})
-	}
-
-	t.Run("json", func(t *testing.T) {
-		k := ophio.New(delim)
-		require.NoError(t, k.Load(rawbytes.Provider([]byte(`{"lists":{"empty":[],"populated":["value"]}}`)), json.Parser()))
-		require.Equal(t, map[string][]string{"empty": nil, "populated": {"value"}}, k.StringsMap("lists"))
-	})
-
-	t.Run("invalid_element", func(t *testing.T) {
-		k := ophio.New(delim)
-		require.NoError(t, k.Set("lists", map[string][]any{"empty": {}, "invalid": {42}}))
-		require.Empty(t, k.StringsMap("lists"))
-		require.Panics(t, func() { k.MustStringsMap("lists") })
-	})
-}
-
-func TestBoolsNativeSlice(t *testing.T) {
-	assert := assert.New(t)
-
-	k := ophio.New(delim)
-	assert.NoError(k.Load(confmap.Provider(map[string]any{
-		"bools": []bool{true, false, true},
-	}, "."), nil))
-
-	assert.Equal([]bool{true, false, true}, k.Bools("bools"))
-}
-
-func TestBoolMapNativeMap(t *testing.T) {
-	for _, tt := range []struct {
-		name  string
-		value any
-		get   func(*ophio.Ophio, string) any
-	}{
-		{"bool", map[string]bool{"a": true, "b": false}, func(k *ophio.Ophio, path string) any { return k.BoolMap(path) }},
-		{"nil_bool", map[string]bool(nil), func(k *ophio.Ophio, path string) any { return k.BoolMap(path) }},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			k := ophio.New(delim)
-			require.NoError(t, k.Load(confmap.Provider(map[string]any{"value": tt.value}, ""), nil))
-			got := tt.get(k, "value")
-			require.NotNil(t, got)
-			if strings.HasPrefix(tt.name, "nil_") {
-				assert.Empty(t, got)
-				return
-			}
-			assert.Equal(t, tt.value, got)
-
-			// Changing the returned map must not change the stored configuration.
-			got.(map[string]bool)["a"] = false
-			assert.Equal(t, tt.value, tt.get(k, "value"))
-		})
 	}
 }
 
@@ -1338,8 +1121,8 @@ func TestConcurrentReadWriteMix(t *testing.T) {
 					return
 				default:
 					// Mix different types of reads
-					_ = k.String("test.key")
-					_ = k.Int("counter")
+					_ = val[string](k, "test.key")
+					_ = val[int](k, "counter")
 					_ = k.Keys()
 					_ = k.All()
 					readCount++

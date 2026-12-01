@@ -36,6 +36,6 @@ func main() {
 		log.Fatalf("error loading config: %v", err)
 	}
 
-	fmt.Println("database's host is = ", k.String("database.host"))
-	fmt.Println("database's port is = ", k.Int("database.port"))
+	fmt.Println("database's host is = ", k.Get("database.host"))
+	fmt.Println("database's port is = ", k.Get("database.port"))
 }

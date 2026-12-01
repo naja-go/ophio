@@ -60,12 +60,6 @@ func TestDurationDays(t *testing.T) {
 		t.Run(tt.input, func(t *testing.T) {
 			k := ophio.New(".")
 			require.NoError(t, k.Set("duration", tt.input))
-			require.Equal(t, tt.want, k.Duration("duration"))
-			if tt.want == 0 {
-				require.Panics(t, func() { k.MustDuration("duration") })
-			} else {
-				require.Equal(t, tt.want, k.MustDuration("duration"))
-			}
 			var out struct{ Duration time.Duration }
 			require.NoError(t, k.Unmarshal("", &out))
 			require.Equal(t, tt.want, out.Duration)
@@ -83,20 +77,9 @@ func TestDurationDaysInvalid(t *testing.T) {
 		t.Run(input, func(t *testing.T) {
 			k := ophio.New(".")
 			require.NoError(t, k.Set("duration", input))
-			require.Zero(t, k.Duration("duration"))
-			require.Panics(t, func() { k.MustDuration("duration") })
 			var out struct{ Duration time.Duration }
 			require.Error(t, k.Unmarshal("", &out))
 		})
-	}
-}
-
-func TestDurationNumeric(t *testing.T) {
-	for _, input := range []any{int64(1234), "1234", time.Duration(1234)} {
-		k := ophio.New(".")
-		require.NoError(t, k.Set("duration", input))
-		require.Equal(t, time.Duration(1234), k.Duration("duration"))
-		require.Equal(t, time.Duration(1234), k.MustDuration("duration"))
 	}
 }
 

@@ -4,11 +4,9 @@ import (
 	"bytes"
 	"encoding"
 	"fmt"
-	"math"
 	"reflect"
 	"regexp"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -340,20 +338,27 @@ func (op *Ophio) Get(path string) any {
 		return op.Raw()
 	}
 
-	// Does the path exist?
 	op.mu.RLock()
 	defer op.mu.RUnlock()
+	return clone(op.find(path))
+}
 
+// find returns the value stored at a non-empty key path, or nil if the path
+// does not exist. The value is not copied, so the caller has to hold the
+// read lock for as long as it uses it.
+func (op *Ophio) find(path string) any {
 	p, ok := op.keyMap[path]
 	if !ok {
 		return nil
 	}
-	res := maps.Search(op.confMap, p)
+	return maps.Search(op.confMap, p)
+}
 
+// clone returns a copy of a stored value that is safe to hand to a caller.
+func clone(res any) any {
 	// Non-reference types are okay to return directly.
 	// Other types are deep copied with maps.Copy or copystructure,
 	// which keep the numeric types.
-
 	switch v := res.(type) {
 	case int, int8, int16, int32, int64, float32, float64, string, bool:
 		return v
@@ -368,7 +373,10 @@ func (op *Ophio) Get(path string) any {
 		return res
 	}
 
-	out, _ := copystructure.Copy(&res)
+	// Copy a local rather than res, so that res itself does not escape to
+	// the heap on the paths above.
+	cp := res
+	out, _ := copystructure.Copy(&cp)
 	if ptrOut, ok := out.(*any); ok {
 		return *ptrOut
 	}
@@ -482,105 +490,6 @@ func (op *Ophio) merge(c map[string]any, opts *options) error {
 
 	op.mu.Unlock()
 	return nil
-}
-
-// toInt64 takes an interface value and if it is an integer type,
-// converts and returns int64. If it's any other type,
-// forces it to a string and attempts to do a strconv.Atoi
-// to get an integer out.
-func toInt64(v any) (int64, error) {
-	switch i := v.(type) {
-	case int:
-		return int64(i), nil
-	case int8:
-		return int64(i), nil
-	case int16:
-		return int64(i), nil
-	case int32:
-		return int64(i), nil
-	case int64:
-		return i, nil
-	case uint8:
-		return int64(i), nil
-	case uint16:
-		return int64(i), nil
-	case uint32:
-		return int64(i), nil
-	case uint:
-		return uintToInt64(uint64(i))
-	case uint64:
-		return uintToInt64(i)
-	}
-
-	// Force it to a string and try to convert.
-	s := fmt.Sprintf("%v", v)
-
-	// Try parsing as int64 first, and on failure, attempt float64 parsing.
-	// Parsing directly as float64, when the number is beyond its upper limit (2^53)
-	// causes unnecessary precision loss when the value is actually an int.
-	if i, err := strconv.ParseInt(s, 10, 64); err == nil {
-		return i, nil
-	}
-
-	f, err := strconv.ParseFloat(s, 64)
-	if err != nil {
-		return 0, err
-	}
-
-	// int64(f) is undefined for numbers that are out of range and returns different
-	// results on different architectures. float64 cannot exactly represent MaxInt64,
-	// so check against the ACTUAL upper limit of 2^63.
-	// If neither match, return an error instead of the undefined result.
-	if math.IsNaN(f) || f < math.MinInt64 || f >= 1<<63 {
-		return 0, fmt.Errorf("value %v overflows int64", v)
-	}
-
-	return int64(f), nil
-}
-
-// uintToInt64 converts an unsigned integer to int64 and throw an error on overflow.
-func uintToInt64(v uint64) (int64, error) {
-	if v > math.MaxInt64 {
-		return 0, fmt.Errorf("value %d overflows int64", v)
-	}
-
-	return int64(v), nil
-}
-
-// toInt64 takes a `v any` value and if it is a float type,
-// converts and returns a `float64`. If it's any other type, forces it to a
-// string and attempts to get a float out using `strconv.ParseFloat`.
-func toFloat64(v any) (float64, error) {
-	switch i := v.(type) {
-	case float32:
-		return float64(i), nil
-	case float64:
-		return i, nil
-	}
-
-	// Force it to a string and try to convert.
-	f, err := strconv.ParseFloat(fmt.Sprintf("%v", v), 64)
-	if err != nil {
-		return 0, err
-	}
-
-	return f, nil
-}
-
-// toBool takes an interface value and if it is a bool type,
-// returns it. If it's any other type, forces it to a string and attempts
-// to parse it as a bool using strconv.ParseBool.
-func toBool(v any) (bool, error) {
-	if b, ok := v.(bool); ok {
-		return b, nil
-	}
-
-	// Force it to a string and try to convert.
-	b, err := strconv.ParseBool(fmt.Sprintf("%v", v))
-	if err != nil {
-		return b, err
-	}
-	return b, nil
 }
 
 // populateKeyParts iterates a key map and generates all possible

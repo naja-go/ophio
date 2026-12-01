@@ -65,11 +65,11 @@ func TestCliFlag(t *testing.T) {
 
 					fmt.Printf("k.All(): %v\n", k.All())
 
-					require.Equal(t, k.String("testing.x.lol"), "dsf")
+					require.Equal(t, k.Get("testing.x.lol"), "dsf")
 					// "default" was not explicitly set and not in Defaults,
 					// so it should not be emitted.
-					require.Equal(t, k.String("testing.x.default"), "")
-					require.Equal(t, k.String("testing.x.other"), "")
+					require.False(t, k.Exists("testing.x.default"))
+					require.Equal(t, k.Get("testing.x.other"), "")
 					return nil
 				},
 				Flags: []cli.Flag{

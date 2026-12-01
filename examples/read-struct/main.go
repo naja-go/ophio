@@ -51,5 +51,5 @@ func main() {
 
 	k.Load(structs.Provider(s, "ophio"), nil)
 
-	fmt.Printf("name is = `%s`\n", k.String("parent1.child1.name"))
+	fmt.Printf("name is = `%s`\n", k.Get("parent1.child1.name"))
 }

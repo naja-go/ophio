@@ -74,7 +74,7 @@ func main() {
 	}
 
 	// Display the merged configuration
-	fmt.Println("api key is =", k.String("key"))
-	fmt.Println("api host is =", k.String("host"))
-	fmt.Println("Parent name from JSON =", k.String("parent1.name"))
+	fmt.Println("api key is =", k.Get("key"))
+	fmt.Println("api host is =", k.Get("host"))
+	fmt.Println("Parent name from JSON =", k.Get("parent1.name"))
 }
