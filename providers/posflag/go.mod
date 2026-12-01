@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/posflag
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb

@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/parsers/hcl
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/hashicorp/hcl v1.0.0

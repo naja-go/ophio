@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/azkeyvault
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/Azure/azure-sdk-for-go/sdk/azcore v1.18.0

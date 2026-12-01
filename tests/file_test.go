@@ -99,7 +99,7 @@ func TestWatchFileImmediateRestart(t *testing.T) {
 	t.Cleanup(func() { require.NoError(t, f.Unwatch()) })
 
 	errors := make(chan error, 100)
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		require.NoError(t, f.Watch(func(_ any, err error) {
 			if err != nil {
 				select {
@@ -292,9 +292,9 @@ func TestUnwatchFile(t *testing.T) {
 	k.Load(f, json.Parser())
 
 	// Watch.
-	var reloaded int32
+	var reloaded atomic.Int32
 	f.Watch(func(event any, err error) {
-		atomic.StoreInt32(&reloaded, 1)
+		reloaded.Store(1)
 		assert.NoError(err)
 	})
 
@@ -302,25 +302,25 @@ func TestUnwatchFile(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 	os.WriteFile(tmpFile, []byte(`{"parent": {"name": "name2"}}`), 0600)
 	time.Sleep(100 * time.Millisecond)
-	assert.True(atomic.LoadInt32(&reloaded) == 1, "watched file didn't reload")
+	assert.True(reloaded.Load() == 1, "watched file didn't reload")
 
 	// Unwatch the file and verify that the watch didn't trigger.
 	assert.NoError(f.Unwatch())
-	atomic.StoreInt32(&reloaded, 0)
+	reloaded.Store(0)
 	time.Sleep(100 * time.Millisecond)
 	os.WriteFile(tmpFile, []byte(`{"parent": {"name": "name3"}}`), 0600)
 	time.Sleep(100 * time.Millisecond)
-	assert.False(atomic.LoadInt32(&reloaded) == 1, "unwatched file reloaded")
+	assert.False(reloaded.Load() == 1, "unwatched file reloaded")
 
 	// Re-watch and check again.
-	atomic.StoreInt32(&reloaded, 0)
+	reloaded.Store(0)
 	f.Watch(func(event any, err error) {
-		atomic.StoreInt32(&reloaded, 1)
+		reloaded.Store(1)
 		assert.NoError(err)
 	})
 	os.WriteFile(tmpFile, []byte(`{"parent": {"name": "name4"}}`), 0600)
 	time.Sleep(100 * time.Millisecond)
-	assert.True(atomic.LoadInt32(&reloaded) == 1, "watched file didn't reload")
+	assert.True(reloaded.Load() == 1, "watched file didn't reload")
 
 	f.Unwatch()
 }
@@ -374,7 +374,7 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 
 	// Setup file watcher that reloads the SAME ophio instance
 	// This tests our internal thread safety, not user pattern issues
-	var reloadCount int64
+	var reloadCount atomic.Int64
 	provider.Watch(func(event any, err error) {
 		if err != nil {
 			t.Logf("watch error: %v", err)
@@ -387,7 +387,7 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 			t.Logf("reload error: %v", err)
 		}
 		// Use atomic to avoid race in test counters
-		atomic.AddInt64(&reloadCount, 1)
+		reloadCount.Add(1)
 	})
 
 	// Start reader goroutine that continuously reads the config
@@ -413,7 +413,7 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 	}()
 
 	// Trigger multiple file changes to increase chance of race
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		time.Sleep(20 * time.Millisecond)
 		writeConfig(fmt.Sprintf("value-%d", i))
 	}
@@ -424,7 +424,7 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 
 	finalReads := atomic.LoadInt64(&totalReads)
 	finalEmpties := atomic.LoadInt64(&emptyCount)
-	finalReloads := atomic.LoadInt64(&reloadCount)
+	finalReloads := reloadCount.Load()
 
 	t.Logf("Total reads: %d, Empty reads: %d, Reloads: %d", finalReads, finalEmpties, finalReloads)
 	if finalEmpties > 0 {
@@ -452,7 +452,7 @@ func TestFileProviderConcurrency(t *testing.T) {
 	done := make(chan struct{})
 
 	// Stress test: multiple goroutines rapidly watch/unwatch the same file
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
@@ -495,9 +495,7 @@ func TestFileProviderConcurrency(t *testing.T) {
 	}
 
 	// Also test concurrent file modifications while watching
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		counter := 0
 
 		for {
@@ -512,7 +510,7 @@ func TestFileProviderConcurrency(t *testing.T) {
 				time.Sleep(5 * time.Millisecond)
 			}
 		}
-	}()
+	})
 
 	// Let the stress test run for 200ms
 	time.Sleep(200 * time.Millisecond)

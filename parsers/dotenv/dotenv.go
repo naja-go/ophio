@@ -32,7 +32,7 @@ func ParserEnv(prefix, delim string, cb func(s string) string) *DotEnv {
 	}
 
 	if cb != nil {
-		res.cb = func(key string, value string) (string, interface{}) {
+		res.cb = func(key string, value string) (string, any) {
 			return cb(key), value
 		}
 	}

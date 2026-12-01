@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/parsers/dotenv
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/joho/godotenv v1.5.1

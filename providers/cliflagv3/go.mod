@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/cliflagv3
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/naja-go/ophio v0.0.0-20261201143152-c72b6f4c6c01

@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/kiln
 
-go 1.25.0
+go 1.27
 
 require github.com/thunderbottom/kiln v1.0.3
 

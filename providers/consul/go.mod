@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/consul
 
-go 1.23.0
+go 1.27
 
 require github.com/hashicorp/consul/api v1.32.0
 

@@ -458,7 +458,7 @@ func TestCustomDecoderDoesNotInheritDefaults(t *testing.T) {
 			Duration time.Duration `ophio:"duration"`
 		}
 		hook := func(from, to reflect.Type, data any) (any, error) {
-			if from.Kind() == reflect.String && to == reflect.TypeOf(time.Duration(0)) {
+			if from.Kind() == reflect.String && to == reflect.TypeFor[time.Duration]() {
 				return 7 * time.Hour, nil
 			}
 			return data, nil

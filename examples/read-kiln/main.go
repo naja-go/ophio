@@ -63,8 +63,8 @@ func main() {
 			key = strings.ReplaceAll(key, "_", ".")
 
 			// Remove prefixes for cleaner config keys
-			if strings.HasPrefix(key, "api.") {
-				key = strings.TrimPrefix(key, "api.")
+			if after, ok := strings.CutPrefix(key, "api."); ok {
+				key = after
 			}
 
 			return key, value

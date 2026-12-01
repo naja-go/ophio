@@ -12,6 +12,8 @@ All external dependencies in providers and parsers are detached from the core an
 
 ### Installation
 
+Requires **Go 1.27 or newer**.
+
 ```shell
 # Install the core.
 go get -u github.com/naja-go/ophio

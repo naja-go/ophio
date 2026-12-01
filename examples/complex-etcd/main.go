@@ -40,7 +40,7 @@ func main() {
 	defer cli.Close()
 
 	keysData := kData.Keys()
-	for i := 0; i < len(keysData); i++ {
+	for i := range keysData {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second*2)
 		_, err := cli.Put(ctx, keysData[i], kData.String(keysData[i]))
 		cancel()

@@ -1263,7 +1263,7 @@ func TestConcurrentLoadRaceCondition(t *testing.T) {
 	// Channel to collect any panics
 	panics := make(chan any, numGoroutines)
 
-	for i := 0; i < numGoroutines; i++ {
+	for i := range numGoroutines {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
@@ -1273,7 +1273,7 @@ func TestConcurrentLoadRaceCondition(t *testing.T) {
 				}
 			}()
 
-			for j := 0; j < numLoadsPerGoroutine; j++ {
+			for j := range numLoadsPerGoroutine {
 				// Create different configs to load
 				config := map[string]any{
 					fmt.Sprintf("key_%d_%d", id, j): fmt.Sprintf("value_%d_%d", id, j),
@@ -1326,7 +1326,7 @@ func TestConcurrentReadWriteMix(t *testing.T) {
 	var wg sync.WaitGroup
 
 	// Start multiple reader goroutines
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		wg.Add(1)
 		go func(readerID int) {
 			defer wg.Done()
@@ -1350,7 +1350,7 @@ func TestConcurrentReadWriteMix(t *testing.T) {
 	}
 
 	// Start multiple writer goroutines
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		wg.Add(1)
 		go func(writerID int) {
 			defer wg.Done()
@@ -1401,9 +1401,7 @@ func TestConcurrentEdgeCases(t *testing.T) {
 	var wg sync.WaitGroup
 
 	// Test concurrent Cut operations
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		for {
 			select {
 			case <-done:
@@ -1413,12 +1411,10 @@ func TestConcurrentEdgeCases(t *testing.T) {
 				time.Sleep(time.Microsecond)
 			}
 		}
-	}()
+	})
 
 	// Test concurrent Copy operations
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		for {
 			select {
 			case <-done:
@@ -1428,12 +1424,10 @@ func TestConcurrentEdgeCases(t *testing.T) {
 				time.Sleep(time.Microsecond)
 			}
 		}
-	}()
+	})
 
 	// Test concurrent MapKeys access
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		for {
 			select {
 			case <-done:
@@ -1443,12 +1437,10 @@ func TestConcurrentEdgeCases(t *testing.T) {
 				time.Sleep(time.Microsecond)
 			}
 		}
-	}()
+	})
 
 	// Test concurrent modifications
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		count := 0
 		for {
 			select {
@@ -1460,7 +1452,7 @@ func TestConcurrentEdgeCases(t *testing.T) {
 				time.Sleep(time.Microsecond)
 			}
 		}
-	}()
+	})
 
 	time.Sleep(30 * time.Millisecond)
 	close(done)
@@ -1492,7 +1484,7 @@ func TestNoDeadlock(t *testing.T) {
 	done := make(chan struct{})
 
 	// Start multiple reader goroutines with different read patterns
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
@@ -1527,7 +1519,7 @@ func TestNoDeadlock(t *testing.T) {
 	}
 
 	// Start writer goroutines with different write patterns
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()

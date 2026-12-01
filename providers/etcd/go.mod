@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/etcd
 
-go 1.24.0
+go 1.27
 
 require go.etcd.io/etcd/client/v3 v3.5.21
 
