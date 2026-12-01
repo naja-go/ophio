@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	cloud.google.com/go/secretmanager v1.21.0
-	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio v0.0.0-20261201143152-c72b6f4c6c01
 	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/api v0.287.1
