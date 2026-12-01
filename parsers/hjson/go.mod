@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/parsers/hjson
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/hjson/hjson-go/v4 v4.6.0

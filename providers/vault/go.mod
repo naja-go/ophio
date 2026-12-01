@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/vault
 
-go 1.25.0
+go 1.27
 
 require (
 	github.com/hashicorp/vault/api v1.23.0

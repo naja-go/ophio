@@ -2,6 +2,7 @@ package ophio
 
 import (
 	"fmt"
+	"maps"
 	"time"
 )
 
@@ -93,9 +94,7 @@ func (op *Ophio) Int64Map(path string) map[string]int64 {
 
 	switch mp := o.(type) {
 	case map[string]int64:
-		for k, v := range mp {
-			out[k] = v
-		}
+		maps.Copy(out, mp)
 		return out
 	case map[string]int:
 		for k, v := range mp {
@@ -312,9 +311,7 @@ func (op *Ophio) Float64Map(path string) map[string]float64 {
 
 	switch mp := o.(type) {
 	case map[string]float64:
-		for k, v := range mp {
-			out[k] = v
-		}
+		maps.Copy(out, mp)
 		return out
 	}
 
@@ -482,9 +479,7 @@ func (op *Ophio) StringMap(path string) map[string]string {
 	switch mp := o.(type) {
 	case map[string]string:
 		out = make(map[string]string, len(mp))
-		for k, v := range mp {
-			out[k] = v
-		}
+		maps.Copy(out, mp)
 	case map[string]any:
 		out = make(map[string]string, len(mp))
 		for k, v := range mp {
@@ -656,9 +651,7 @@ func (op *Ophio) BoolMap(path string) map[string]bool {
 
 	switch mp := o.(type) {
 	case map[string]bool:
-		for k, v := range mp {
-			out[k] = v
-		}
+		maps.Copy(out, mp)
 		return out
 	}
 

@@ -74,8 +74,8 @@ func (p *CliFlag) Read() (map[string]any, error) {
 	if len(lineage) > 0 {
 		// Build command path and process flags for each level
 		var cmdPath []string
-		for i := len(lineage) - 1; i >= 0; i-- {
-			cmd := lineage[i]
+		for _, cmd := range slices.Backward(lineage) {
+
 			cmdPath = append(cmdPath, cmd.Name)
 			prefix := strings.Join(cmdPath, p.delim)
 			p.processFlags(cmd.Flags, prefix, out)

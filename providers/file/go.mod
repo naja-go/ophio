@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/file
 
-go 1.23.0
+go 1.27
 
 require github.com/fsnotify/fsnotify v1.9.0
 

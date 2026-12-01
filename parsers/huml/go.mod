@@ -1,8 +1,6 @@
 module github.com/naja-go/ophio/parsers/huml
 
-go 1.24.4
-
-toolchain go1.24.5
+go 1.27
 
 require (
 	github.com/huml-lang/go-huml v0.2.0

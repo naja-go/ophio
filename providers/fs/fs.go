@@ -1,10 +1,6 @@
 // Package fs implements a ophio.Provider that reads raw bytes
 // from given fs.FS to be used with a ophio.Parser to parse
 // into conf maps.
-
-//go:build go1.16
-// +build go1.16
-
 package fs
 
 import (

@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/go-viper/mapstructure/v2 v2.4.0

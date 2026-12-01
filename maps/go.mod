@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/maps
 
-go 1.18
+go 1.27
 
 require github.com/mitchellh/copystructure v1.2.0
 

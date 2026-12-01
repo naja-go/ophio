@@ -734,7 +734,7 @@ func expandDurationDays(s string) string {
 }
 
 func transformDurationStrHook(from, to reflect.Type, data any) (any, error) {
-	if from.Kind() != reflect.String || to != reflect.TypeOf(time.Duration(0)) {
+	if from.Kind() != reflect.String || to != reflect.TypeFor[time.Duration]() {
 		return data, nil
 	}
 

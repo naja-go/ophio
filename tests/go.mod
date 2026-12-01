@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/tests
 
-go 1.23.0
+go 1.27
 
 replace (
 	github.com/naja-go/ophio => ..

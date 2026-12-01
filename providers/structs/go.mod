@@ -1,6 +1,6 @@
 module github.com/naja-go/ophio/providers/structs
 
-go 1.23.0
+go 1.27
 
 require (
 	github.com/fatih/structs v1.1.0

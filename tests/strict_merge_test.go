@@ -11,7 +11,7 @@ import (
 func TestStrictMergeFailurePreservesConfig(t *testing.T) {
 	for _, conflict := range []any{123, map[string]any{"nested": true}} {
 		// Map iteration order varies. Check both an early and a late conflict.
-		for i := 0; i < 32; i++ {
+		for range 32 {
 			k := ophio.NewWithConf(ophio.Conf{Delim: ".", StrictMerge: true})
 			require.NoError(t, k.Load(confmap.Provider(map[string]any{
 				"config": map[string]any{

@@ -242,7 +242,6 @@ func TestParameterStore(t *testing.T) {
 		},
 	}
 	for name, test := range tests {
-		test := test
 		t.Run(name, func(t *testing.T) {
 			got, err := test.provider.Read()
 			assert.NoError(t, err)
