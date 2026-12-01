@@ -1,4 +1,4 @@
-// Package yaml implements a koanf.Parser that parses YAML bytes as conf maps.
+// Package yaml implements a ophio.Parser that parses YAML bytes as conf maps.
 package yaml
 
 import (

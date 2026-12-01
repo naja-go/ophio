@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/maps
+module github.com/naja-go/ophio/maps
 
 go 1.18
 

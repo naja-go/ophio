@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 	"github.com/nats-io/nats.go"
 )
 

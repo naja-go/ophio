@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/providers/etcd/v2
+module github.com/naja-go/ophio/providers/etcd
 
 go 1.24.0
 

@@ -1,4 +1,4 @@
-// Package posflag implements a koanf.Provider that reads commandline
+// Package posflag implements a ophio.Provider that reads commandline
 // parameters as conf maps using spf13/pflag, a POSIX compliant
 // alternative to Go's stdlib flag package.
 package posflag
@@ -6,14 +6,14 @@ package posflag
 import (
 	"errors"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 	"github.com/spf13/pflag"
 )
 
-// KoanfIntf is an interface that represents a small subset of methods
-// used by this package from Koanf{}. When using this package, a live
-// instance of Koanf{} should be passed.
-type KoanfIntf interface {
+// OphioIntf is an interface that represents a small subset of methods
+// used by this package from Ophio{}. When using this package, a live
+// instance of Ophio{} should be passed.
+type OphioIntf interface {
 	Exists(string) bool
 }
 
@@ -21,7 +21,7 @@ type KoanfIntf interface {
 type Posflag struct {
 	delim   string
 	flagset *pflag.FlagSet
-	ko      KoanfIntf
+	op      OphioIntf
 	cb      func(key string, value string) (string, any)
 	flagCB  func(f *pflag.Flag) (string, any)
 }
@@ -32,16 +32,16 @@ type Posflag struct {
 // delim "." will convert the key `parent.child.key: 1`
 // to `{parent: {child: {key: 1}}}`.
 //
-// It takes an optional (but recommended) Koanf instance to see if
+// It takes an optional (but recommended) Ophio instance to see if
 // the flags defined have been set from other providers, for instance,
 // a config file. If they are not, then the default values of the flags
 // are merged. If they do exist, the flag values are not merged but only
 // the values that have been explicitly set in the command line are merged.
-func Provider(f *pflag.FlagSet, delim string, ko KoanfIntf) *Posflag {
+func Provider(f *pflag.FlagSet, delim string, op OphioIntf) *Posflag {
 	return &Posflag{
 		flagset: f,
 		delim:   delim,
-		ko:      ko,
+		op:      op,
 	}
 }
 
@@ -50,11 +50,11 @@ func Provider(f *pflag.FlagSet, delim string, ko KoanfIntf) *Posflag {
 // This is useful for cases where complex types like slices separated by
 // custom separators.
 // Returning "" for the key causes the particular flag to be disregarded.
-func ProviderWithValue(f *pflag.FlagSet, delim string, ko KoanfIntf, cb func(key string, value string) (string, any)) *Posflag {
+func ProviderWithValue(f *pflag.FlagSet, delim string, op OphioIntf, cb func(key string, value string) (string, any)) *Posflag {
 	return &Posflag{
 		flagset: f,
 		delim:   delim,
-		ko:      ko,
+		op:      op,
 		cb:      cb,
 	}
 }
@@ -68,7 +68,7 @@ func ProviderWithValue(f *pflag.FlagSet, delim string, ko KoanfIntf, cb func(key
 //
 // Example:
 //
-//	p := posflag.ProviderWithFlag(flagset, ".", ko, func(f *pflag.Flag) (string, any) {
+//	p := posflag.ProviderWithFlag(flagset, ".", op, func(f *pflag.Flag) (string, any) {
 //	   // Transform the key in whatever manner.
 //	   key := f.Name
 //
@@ -78,11 +78,11 @@ func ProviderWithValue(f *pflag.FlagSet, delim string, ko KoanfIntf, cb func(key
 //
 //	   return key, val
 //	})
-func ProviderWithFlag(f *pflag.FlagSet, delim string, ko KoanfIntf, cb func(f *pflag.Flag) (string, any)) *Posflag {
+func ProviderWithFlag(f *pflag.FlagSet, delim string, op OphioIntf, cb func(f *pflag.Flag) (string, any)) *Posflag {
 	return &Posflag{
 		flagset: f,
 		delim:   delim,
-		ko:      ko,
+		op:      op,
 		flagCB:  cb,
 	}
 }
@@ -116,8 +116,8 @@ func (p *Posflag) Read() (map[string]any, error) {
 		// If the default value of the flag was never changed by the user,
 		// it should not override the value in the conf map (if it exists in the first place).
 		if !f.Changed {
-			if p.ko != nil {
-				if p.ko.Exists(key) {
+			if p.op != nil {
+				if p.op.Exists(key) {
 					return
 				}
 			} else {

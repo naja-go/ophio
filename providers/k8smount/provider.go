@@ -1,4 +1,4 @@
-// Package k8smount contains a [koanf.Provider] for loading configuration from Kubernetes volume
+// Package k8smount contains a [ophio.Provider] for loading configuration from Kubernetes volume
 // mounts, i.e. Secrets or ConfigMaps mounted into a Pod.
 //
 // This is most appropriate for key-value data, such as the following example ConfigMap.
@@ -15,8 +15,8 @@
 // If values contains structured data, such as JSON or YAML, the [file.File] provider is recommended
 // instead, along with the appropriate parser.
 //
-// [koanf.Provider]: https://pkg.go.dev/github.com/knadh/koanf/v2#Provider
-// [file.File]: https://pkg.go.dev/github.com/knadh/koanf/providers/file#File
+// [ophio.Provider]: https://pkg.go.dev/github.com/naja-go/ophio#Provider
+// [file.File]: https://pkg.go.dev/github.com/naja-go/ophio/providers/file#File
 package k8smount
 
 import (
@@ -31,8 +31,8 @@ import (
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/knadh/koanf/maps"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/maps"
 )
 
 // Errors returned by the provider.
@@ -42,7 +42,7 @@ var ErrAlreadyWatched = errors.New("mount is already being watched")
 var errLinkedDir = errors.New("symlink to a directory")
 
 // Non-allocating compile-time check for interface implementation.
-var _ koanf.Provider = (*K8SMount)(nil)
+var _ ophio.Provider = (*K8SMount)(nil)
 
 // Opt represents optional configuration passed to the provider.
 type Opt struct {
@@ -53,7 +53,7 @@ type Opt struct {
 	TransformFunc func(k, v string) (string, any)
 }
 
-// K8SMount implements a koanf.Provider for Kubernetes volume mounts.
+// K8SMount implements a ophio.Provider for Kubernetes volume mounts.
 type K8SMount struct {
 	mount         string
 	delim         string

@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/json
+module github.com/naja-go/ophio/parsers/json
 
 go 1.23.0
 

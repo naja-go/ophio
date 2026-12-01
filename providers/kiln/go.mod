@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/providers/kiln
+module github.com/naja-go/ophio/providers/kiln
 
 go 1.25.0
 

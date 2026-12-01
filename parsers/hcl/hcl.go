@@ -1,4 +1,4 @@
-// Package hcl implements a koanf.Parser that parses Hashicorp
+// Package hcl implements a ophio.Parser that parses Hashicorp
 // HCL bytes as conf maps.
 package hcl
 

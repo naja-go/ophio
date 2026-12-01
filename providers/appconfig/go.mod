@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/providers/appconfig/v2
+module github.com/naja-go/ophio/providers/appconfig
 
 go 1.23.0
 

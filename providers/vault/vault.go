@@ -1,5 +1,5 @@
-// Package vault implements a koanf.Provider for Hashicorp Vault KV secrets engine
-// and provides it to koanf to be parsed by a koanf.Parser.
+// Package vault implements a ophio.Provider for Hashicorp Vault KV secrets engine
+// and provides it to ophio to be parsed by a ophio.Parser.
 package vault
 
 import (
@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/vault/api"
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 type Config struct {

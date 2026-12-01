@@ -3,13 +3,13 @@ package main
 import (
 	"fmt"
 
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/rawbytes"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/rawbytes"
 )
 
-// Global koanf instance. Use . as the key path delimiter. This can be / or anything.
-var k = koanf.New(".")
+// Global ophio instance. Use . as the key path delimiter. This can be / or anything.
+var k = ophio.New(".")
 
 func main() {
 	b := []byte(`{"type": "rawbytes", "parent1": {"child1": {"type": "rawbytes"}}}`)

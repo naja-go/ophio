@@ -1,3 +1,3 @@
-module github.com/knadh/koanf/providers/fs
+module github.com/naja-go/ophio/providers/fs
 
 go 1.23.0

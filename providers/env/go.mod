@@ -1,9 +1,9 @@
-module github.com/knadh/koanf/providers/env/v2
+module github.com/naja-go/ophio/providers/env
 
 go 1.23.0
 
 require (
-	github.com/knadh/koanf/maps v0.1.2
+	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
 	github.com/stretchr/testify v1.8.4
 )
 
@@ -17,3 +17,5 @@ require (
 	gopkg.in/check.v1 v1.0.0-20190902080502-41f04d3bba15 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/naja-go/ophio/maps => ../../maps

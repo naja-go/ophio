@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/yaml
+module github.com/naja-go/ophio/parsers/yaml
 
 go 1.23.0
 

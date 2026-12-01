@@ -1,4 +1,4 @@
-// Package jsonc implements a koanf.Parser that parses JSONC bytes
+// Package jsonc implements a ophio.Parser that parses JSONC bytes
 // (JSON with comments and trailing commas) as conf maps.
 package jsonc
 

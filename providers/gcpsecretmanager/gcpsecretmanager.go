@@ -1,4 +1,4 @@
-// Package gcpsecretmanager implements a koanf.Provider for Google Cloud Secret Manager.
+// Package gcpsecretmanager implements a ophio.Provider for Google Cloud Secret Manager.
 package gcpsecretmanager
 
 import (
@@ -9,7 +9,7 @@ import (
 
 	secretmanager "cloud.google.com/go/secretmanager/apiv1"
 	"cloud.google.com/go/secretmanager/apiv1/secretmanagerpb"
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 	"google.golang.org/api/iterator"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc/codes"

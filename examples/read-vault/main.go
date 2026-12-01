@@ -6,12 +6,12 @@ import (
 	"os"
 	"time"
 
-	"github.com/knadh/koanf/providers/vault/v2"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/providers/vault"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	provider, err := vault.Provider(vault.Config{

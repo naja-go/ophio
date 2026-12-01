@@ -6,30 +6,30 @@ import (
 )
 
 type parentStruct struct {
-	Name   string      `koanf:"name"`
-	ID     int         `koanf:"id"`
-	Child1 childStruct `koanf:"child1"`
+	Name   string      `ophio:"name"`
+	ID     int         `ophio:"id"`
+	Child1 childStruct `ophio:"child1"`
 }
 type childStruct struct {
-	Name        string            `koanf:"name"`
-	Type        string            `koanf:"type"`
-	Empty       map[string]string `koanf:"empty"`
-	Grandchild1 grandchildStruct  `koanf:"grandchild1"`
+	Name        string            `ophio:"name"`
+	Type        string            `ophio:"type"`
+	Empty       map[string]string `ophio:"empty"`
+	Grandchild1 grandchildStruct  `ophio:"grandchild1"`
 }
 type grandchildStruct struct {
-	Ids []int `koanf:"ids"`
-	On  bool  `koanf:"on"`
+	Ids []int `ophio:"ids"`
+	On  bool  `ophio:"on"`
 }
 type testStruct struct {
-	Type    string            `koanf:"type"`
-	Empty   map[string]string `koanf:"empty"`
-	Parent1 parentStruct      `koanf:"parent1"`
+	Type    string            `ophio:"type"`
+	Empty   map[string]string `ophio:"empty"`
+	Parent1 parentStruct      `ophio:"parent1"`
 }
 
 type testStructWithDelim struct {
-	Endpoint string `koanf:"conf_endpoint"`
-	Username string `koanf:"conf_creds.username"`
-	Password string `koanf:"conf_creds.password"`
+	Endpoint string `ophio:"conf_endpoint"`
+	Username string `ophio:"conf_creds.username"`
+	Password string `ophio:"conf_creds.password"`
 }
 
 func TestStructs_Read(t *testing.T) {
@@ -64,7 +64,7 @@ func TestStructs_Read(t *testing.T) {
 						},
 					},
 				},
-				tag: "koanf",
+				tag: "ophio",
 			},
 			want: map[string]any{
 				"type":  "json",
@@ -93,7 +93,7 @@ func TestStructs_Read(t *testing.T) {
 					Username: "test_username",
 					Password: "test_password",
 				},
-				tag:   "koanf",
+				tag:   "ophio",
 				delim: ".",
 			},
 			want: map[string]any{

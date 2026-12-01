@@ -64,7 +64,7 @@ func (c *Consul) Read() (map[string]any, error) {
 			return nil, err
 		}
 
-		// Detailed information can be obtained using standard koanf flattened delimited keys:
+		// Detailed information can be obtained using standard ophio flattened delimited keys:
 		// For example:
 		// "parent1.CreateIndex"
 		// "parent1.Flags"

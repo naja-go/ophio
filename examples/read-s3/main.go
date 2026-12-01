@@ -5,13 +5,13 @@ import (
 	"log"
 	"os"
 
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/s3"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/s3"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	// Load JSON config from s3.

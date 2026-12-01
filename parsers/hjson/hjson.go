@@ -1,4 +1,4 @@
-// Package hjson implements a koanf.Parser that parses HJSON bytes as conf maps.
+// Package hjson implements a ophio.Parser that parses HJSON bytes as conf maps.
 // Very similar to json.
 package hjson
 

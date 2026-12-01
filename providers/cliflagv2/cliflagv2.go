@@ -1,4 +1,4 @@
-// Package cliflagv2 implements a koanf.Provider that reads commandline
+// Package cliflagv2 implements a ophio.Provider that reads commandline
 // parameters as conf maps using urfave/cli/v2 flag.
 package cliflagv2
 
@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 	"github.com/urfave/cli/v2"
 )
 

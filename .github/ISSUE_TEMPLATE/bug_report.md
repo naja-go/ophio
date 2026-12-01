@@ -18,7 +18,7 @@ A clear and concise description of what you expected to happen.
 
 **Please provide the following information):**
  - OS: [e.g. linux/osx/windows]
- - Koanf Version [e.g. v1.0.0]
+ - Ophio Version [e.g. v1.0.0]
 
 **Additional context**
 Add any other context about the problem here.

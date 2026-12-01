@@ -1,4 +1,4 @@
-package koanf
+package ophio
 
 import (
 	"fmt"
@@ -7,8 +7,8 @@ import (
 
 // Int64 returns the int64 value of a given key path or 0 if the path
 // does not exist or if the value is not a valid int64.
-func (ko *Koanf) Int64(path string) int64 {
-	if v := ko.Get(path); v != nil {
+func (op *Ophio) Int64(path string) int64 {
+	if v := op.Get(path); v != nil {
 		i, _ := toInt64(v)
 		return i
 	}
@@ -17,8 +17,8 @@ func (ko *Koanf) Int64(path string) int64 {
 
 // MustInt64 returns the int64 value of a given key path or panics
 // if the value is not set or set to default value of 0.
-func (ko *Koanf) MustInt64(path string) int64 {
-	val := ko.Int64(path)
+func (op *Ophio) MustInt64(path string) int64 {
+	val := op.Int64(path)
 	if val == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -28,8 +28,8 @@ func (ko *Koanf) MustInt64(path string) int64 {
 // Int64s returns the []int64 slice value of a given key path or an
 // empty []int64 slice if the path does not exist or if the value
 // is not a valid int slice.
-func (ko *Koanf) Int64s(path string) []int64 {
-	o := ko.Get(path)
+func (op *Ophio) Int64s(path string) []int64 {
+	o := op.Get(path)
 	if o == nil {
 		return []int64{}
 	}
@@ -71,8 +71,8 @@ func (ko *Koanf) Int64s(path string) []int64 {
 
 // MustInt64s returns the []int64 slice value of a given key path or panics
 // if the value is not set or its default value.
-func (ko *Koanf) MustInt64s(path string) []int64 {
-	val := ko.Int64s(path)
+func (op *Ophio) MustInt64s(path string) []int64 {
+	val := op.Int64s(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -82,10 +82,10 @@ func (ko *Koanf) MustInt64s(path string) []int64 {
 // Int64Map returns the map[string]int64 value of a given key path
 // or an empty map[string]int64 if the path does not exist or if the
 // value is not a valid int64 map.
-func (ko *Koanf) Int64Map(path string) map[string]int64 {
+func (op *Ophio) Int64Map(path string) map[string]int64 {
 	var (
 		out = map[string]int64{}
-		o   = ko.Get(path)
+		o   = op.Get(path)
 	)
 	if o == nil {
 		return out
@@ -128,8 +128,8 @@ func (ko *Koanf) Int64Map(path string) map[string]int64 {
 
 // MustInt64Map returns the map[string]int64 value of a given key path
 // or panics if it isn't set or set to default value.
-func (ko *Koanf) MustInt64Map(path string) map[string]int64 {
-	val := ko.Int64Map(path)
+func (op *Ophio) MustInt64Map(path string) map[string]int64 {
+	val := op.Int64Map(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -138,8 +138,8 @@ func (ko *Koanf) MustInt64Map(path string) map[string]int64 {
 
 // Int returns the int value of a given key path or 0 if the path
 // does not exist or if the value is not a valid int.
-func (ko *Koanf) Int(path string) int {
-	v := ko.Int64(path)
+func (op *Ophio) Int(path string) int {
+	v := op.Int64(path)
 	if int64(int(v)) != v {
 		return 0
 	}
@@ -149,8 +149,8 @@ func (ko *Koanf) Int(path string) int {
 
 // MustInt returns the int value of a given key path or panics
 // if it isn't set or set to default value of 0.
-func (ko *Koanf) MustInt(path string) int {
-	val := ko.Int(path)
+func (op *Ophio) MustInt(path string) int {
+	val := op.Int(path)
 	if val == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -160,8 +160,8 @@ func (ko *Koanf) MustInt(path string) int {
 // Ints returns the []int slice value of a given key path or an
 // empty []int slice if the path does not exist or if the value
 // is not a valid int slice.
-func (ko *Koanf) Ints(path string) []int {
-	o := ko.Get(path)
+func (op *Ophio) Ints(path string) []int {
+	o := op.Get(path)
 	if o == nil {
 		return []int{}
 	}
@@ -201,8 +201,8 @@ func (ko *Koanf) Ints(path string) []int {
 
 // MustInts returns the []int slice value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustInts(path string) []int {
-	val := ko.Ints(path)
+func (op *Ophio) MustInts(path string) []int {
+	val := op.Ints(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -212,9 +212,9 @@ func (ko *Koanf) MustInts(path string) []int {
 // IntMap returns the map[string]int value of a given key path
 // or an empty map[string]int if the path does not exist or if the
 // value is not a valid int map.
-func (ko *Koanf) IntMap(path string) map[string]int {
+func (op *Ophio) IntMap(path string) map[string]int {
 	var (
-		mp  = ko.Int64Map(path)
+		mp  = op.Int64Map(path)
 		out = make(map[string]int, len(mp))
 	)
 	for k, v := range mp {
@@ -229,8 +229,8 @@ func (ko *Koanf) IntMap(path string) map[string]int {
 
 // MustIntMap returns the map[string]int value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustIntMap(path string) map[string]int {
-	val := ko.IntMap(path)
+func (op *Ophio) MustIntMap(path string) map[string]int {
+	val := op.IntMap(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -239,8 +239,8 @@ func (ko *Koanf) MustIntMap(path string) map[string]int {
 
 // Float64 returns the float64 value of a given key path or 0 if the path
 // does not exist or if the value is not a valid float64.
-func (ko *Koanf) Float64(path string) float64 {
-	if v := ko.Get(path); v != nil {
+func (op *Ophio) Float64(path string) float64 {
+	if v := op.Get(path); v != nil {
 		f, _ := toFloat64(v)
 		return f
 	}
@@ -249,8 +249,8 @@ func (ko *Koanf) Float64(path string) float64 {
 
 // MustFloat64 returns the float64 value of a given key path or panics
 // if it isn't set or set to default value 0.
-func (ko *Koanf) MustFloat64(path string) float64 {
-	val := ko.Float64(path)
+func (op *Ophio) MustFloat64(path string) float64 {
+	val := op.Float64(path)
 	if val == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -260,8 +260,8 @@ func (ko *Koanf) MustFloat64(path string) float64 {
 // Float64s returns the []float64 slice value of a given key path or an
 // empty []float64 slice if the path does not exist or if the value
 // is not a valid float64 slice.
-func (ko *Koanf) Float64s(path string) []float64 {
-	o := ko.Get(path)
+func (op *Ophio) Float64s(path string) []float64 {
+	o := op.Get(path)
 	if o == nil {
 		return []float64{}
 	}
@@ -290,8 +290,8 @@ func (ko *Koanf) Float64s(path string) []float64 {
 
 // MustFloat64s returns the []Float64 slice value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustFloat64s(path string) []float64 {
-	val := ko.Float64s(path)
+func (op *Ophio) MustFloat64s(path string) []float64 {
+	val := op.Float64s(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -301,10 +301,10 @@ func (ko *Koanf) MustFloat64s(path string) []float64 {
 // Float64Map returns the map[string]float64 value of a given key path
 // or an empty map[string]float64 if the path does not exist or if the
 // value is not a valid float64 map.
-func (ko *Koanf) Float64Map(path string) map[string]float64 {
+func (op *Ophio) Float64Map(path string) map[string]float64 {
 	var (
 		out = map[string]float64{}
-		o   = ko.Get(path)
+		o   = op.Get(path)
 	)
 	if o == nil {
 		return out
@@ -342,8 +342,8 @@ func (ko *Koanf) Float64Map(path string) map[string]float64 {
 
 // MustFloat64Map returns the map[string]float64 value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustFloat64Map(path string) map[string]float64 {
-	val := ko.Float64Map(path)
+func (op *Ophio) MustFloat64Map(path string) map[string]float64 {
+	val := op.Float64Map(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -354,20 +354,20 @@ func (ko *Koanf) MustFloat64Map(path string) map[string]float64 {
 // that the key contains a numeric value or a duration string.
 // Duration strings support time.ParseDuration units and an additional
 // "d" suffix for 24 hour days.
-func (ko *Koanf) Duration(path string) time.Duration {
+func (op *Ophio) Duration(path string) time.Duration {
 	// Look for a parsable string representation first.
-	if v := ko.Int64(path); v != 0 {
+	if v := op.Int64(path); v != 0 {
 		return time.Duration(v)
 	}
 
-	v, _ := parseDuration(ko.String(path))
+	v, _ := parseDuration(op.String(path))
 	return v
 }
 
 // MustDuration returns the time.Duration value of a given key path or panics
 // if it isn't set or set to default value 0.
-func (ko *Koanf) MustDuration(path string) time.Duration {
-	val := ko.Duration(path)
+func (op *Ophio) MustDuration(path string) time.Duration {
+	val := op.Duration(path)
 	if val == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -377,14 +377,14 @@ func (ko *Koanf) MustDuration(path string) time.Duration {
 // Time attempts to parse the value of a given key path and return time.Time
 // representation. If the value is numeric, it is treated as a UNIX timestamp
 // and if it's string, a parse is attempted with the given layout.
-func (ko *Koanf) Time(path, layout string) time.Time {
+func (op *Ophio) Time(path, layout string) time.Time {
 	// Unix timestamp?
-	if v, err := toInt64(ko.Get(path)); err == nil {
+	if v, err := toInt64(op.Get(path)); err == nil {
 		return time.Unix(v, 0)
 	}
 
 	// String representation.
-	s := ko.String(path)
+	s := op.String(path)
 	if s != "" {
 		t, _ := time.Parse(layout, s)
 		return t
@@ -397,8 +397,8 @@ func (ko *Koanf) Time(path, layout string) time.Time {
 // representation. If the value is numeric, it is treated as a UNIX timestamp
 // and if it's string, a parse is attempted with the given layout. It panics if
 // the parsed time is zero.
-func (ko *Koanf) MustTime(path, layout string) time.Time {
-	val := ko.Time(path, layout)
+func (op *Ophio) MustTime(path, layout string) time.Time {
+	val := op.Time(path, layout)
 	if val.IsZero() {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -407,8 +407,8 @@ func (ko *Koanf) MustTime(path, layout string) time.Time {
 
 // String returns the string value of a given key path or "" if the path
 // does not exist or if the value is not a valid string.
-func (ko *Koanf) String(path string) string {
-	if v := ko.Get(path); v != nil {
+func (op *Ophio) String(path string) string {
+	if v := op.Get(path); v != nil {
 		if i, ok := v.(string); ok {
 			return i
 		}
@@ -419,8 +419,8 @@ func (ko *Koanf) String(path string) string {
 
 // MustString returns the string value of a given key path
 // or panics if it isn't set or set to default value "".
-func (ko *Koanf) MustString(path string) string {
-	val := ko.String(path)
+func (op *Ophio) MustString(path string) string {
+	val := op.String(path)
 	if val == "" {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -430,8 +430,8 @@ func (ko *Koanf) MustString(path string) string {
 // Strings returns the []string slice value of a given key path or an
 // empty []string slice if the path does not exist or if the value
 // is not a valid string slice.
-func (ko *Koanf) Strings(path string) []string {
-	o := ko.Get(path)
+func (op *Ophio) Strings(path string) []string {
+	o := op.Get(path)
 	if o == nil {
 		return []string{}
 	}
@@ -459,8 +459,8 @@ func (ko *Koanf) Strings(path string) []string {
 
 // MustStrings returns the []string slice value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustStrings(path string) []string {
-	val := ko.Strings(path)
+func (op *Ophio) MustStrings(path string) []string {
+	val := op.Strings(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -470,10 +470,10 @@ func (ko *Koanf) MustStrings(path string) []string {
 // StringMap returns the map[string]string value of a given key path
 // or an empty map[string]string if the path does not exist or if the
 // value is not a valid string map.
-func (ko *Koanf) StringMap(path string) map[string]string {
+func (op *Ophio) StringMap(path string) map[string]string {
 	var (
 		out = map[string]string{}
-		o   = ko.Get(path)
+		o   = op.Get(path)
 	)
 	if o == nil {
 		return out
@@ -503,8 +503,8 @@ func (ko *Koanf) StringMap(path string) map[string]string {
 
 // MustStringMap returns the map[string]string value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustStringMap(path string) map[string]string {
-	val := ko.StringMap(path)
+func (op *Ophio) MustStringMap(path string) map[string]string {
+	val := op.StringMap(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -514,10 +514,10 @@ func (ko *Koanf) MustStringMap(path string) map[string]string {
 // StringsMap returns the map[string][]string value of a given key path
 // or an empty map[string][]string if the path does not exist or if the
 // value is not a valid strings map.
-func (ko *Koanf) StringsMap(path string) map[string][]string {
+func (op *Ophio) StringsMap(path string) map[string][]string {
 	var (
 		out = map[string][]string{}
-		o   = ko.Get(path)
+		o   = op.Get(path)
 	)
 	if o == nil {
 		return out
@@ -570,8 +570,8 @@ func (ko *Koanf) StringsMap(path string) map[string][]string {
 
 // MustStringsMap returns the map[string][]string value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustStringsMap(path string) map[string][]string {
-	val := ko.StringsMap(path)
+func (op *Ophio) MustStringsMap(path string) map[string][]string {
+	val := op.StringsMap(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -580,14 +580,14 @@ func (ko *Koanf) MustStringsMap(path string) map[string][]string {
 
 // Bytes returns the []byte value of a given key path or an empty
 // []byte slice if the path does not exist or if the value is not a valid string.
-func (ko *Koanf) Bytes(path string) []byte {
-	return []byte(ko.String(path))
+func (op *Ophio) Bytes(path string) []byte {
+	return []byte(op.String(path))
 }
 
 // MustBytes returns the []byte value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustBytes(path string) []byte {
-	val := ko.Bytes(path)
+func (op *Ophio) MustBytes(path string) []byte {
+	val := op.Bytes(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -597,8 +597,8 @@ func (ko *Koanf) MustBytes(path string) []byte {
 // Bool returns the bool value of a given key path or false if the path
 // does not exist or if the value is not a valid bool representation.
 // Accepted string representations of bool are the ones supported by strconv.ParseBool.
-func (ko *Koanf) Bool(path string) bool {
-	if v := ko.Get(path); v != nil {
+func (op *Ophio) Bool(path string) bool {
+	if v := op.Get(path); v != nil {
 		b, _ := toBool(v)
 		return b
 	}
@@ -608,8 +608,8 @@ func (ko *Koanf) Bool(path string) bool {
 // Bools returns the []bool slice value of a given key path or an
 // empty []bool slice if the path does not exist or if the value
 // is not a valid bool slice.
-func (ko *Koanf) Bools(path string) []bool {
-	o := ko.Get(path)
+func (op *Ophio) Bools(path string) []bool {
+	o := op.Get(path)
 	if o == nil {
 		return []bool{}
 	}
@@ -634,8 +634,8 @@ func (ko *Koanf) Bools(path string) []bool {
 
 // MustBools returns the []bool value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustBools(path string) []bool {
-	val := ko.Bools(path)
+func (op *Ophio) MustBools(path string) []bool {
+	val := op.Bools(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}
@@ -645,10 +645,10 @@ func (ko *Koanf) MustBools(path string) []bool {
 // BoolMap returns the map[string]bool value of a given key path
 // or an empty map[string]bool if the path does not exist or if the
 // value is not a valid bool map.
-func (ko *Koanf) BoolMap(path string) map[string]bool {
+func (op *Ophio) BoolMap(path string) map[string]bool {
 	var (
 		out = map[string]bool{}
-		o   = ko.Get(path)
+		o   = op.Get(path)
 	)
 	if o == nil {
 		return out
@@ -686,8 +686,8 @@ func (ko *Koanf) BoolMap(path string) map[string]bool {
 
 // MustBoolMap returns the map[string]bool value of a given key path or panics
 // if the value is not set or set to default value.
-func (ko *Koanf) MustBoolMap(path string) map[string]bool {
-	val := ko.BoolMap(path)
+func (op *Ophio) MustBoolMap(path string) map[string]bool {
+	val := op.BoolMap(path)
 	if len(val) == 0 {
 		panic(fmt.Sprintf("invalid value: %s=%v", path, val))
 	}

@@ -1,35 +1,35 @@
-<a href="https://zerodha.tech"><img src="https://zerodha.tech/static/images/github-badge.svg" align="right" /></a>
+# Ophio
 
-![koanf](https://user-images.githubusercontent.com/547147/72681838-6981dd00-3aed-11ea-8f5d-310816c70c08.png)
+Ophio is a powerful, modern Go configuration parsing and binding library.
+It supplies various parsers and interfaces from different sources in different formats.
+Ophio is a hard fork of [koanf](https://github.com/knadh/koanf).
 
-**koanf** is a library for reading configuration from different sources in different formats in Go applications. It is a cleaner, lighter [alternative to spf13/viper](#alternative-to-viper) with better abstractions and extensibility and far fewer dependencies.
-
-koanf v2 has modules (Providers) for reading configuration from a variety of sources such as files, command line flags, environment variables, Vault, and S3 and for parsing (Parsers) formats such as JSON, YAML, TOML, HUML, Hashicorp HCL. It is easy to plug in custom parsers and providers.
+Ophio has modules (Providers) for reading configuration from a variety of sources such as files, command line flags, environment variables, Vault, and S3 and for parsing (Parsers) formats such as JSON, YAML, TOML, HUML, Hashicorp HCL. It is easy to plug in custom parsers and providers.
 
 All external dependencies in providers and parsers are detached from the core and can be installed separately as necessary.
 
-[![Run Tests](https://github.com/knadh/koanf/actions/workflows/test.yml/badge.svg)](https://github.com/knadh/koanf/actions/workflows/test.yml) [![GoDoc](https://pkg.go.dev/badge/github.com/knadh/koanf?utm_source=godoc)](https://pkg.go.dev/github.com/knadh/koanf/v2) 
+[![Run Tests](https://github.com/naja-go/ophio/actions/workflows/test.yml/badge.svg)](https://github.com/naja-go/ophio/actions/workflows/test.yml) [![GoDoc](https://pkg.go.dev/badge/github.com/naja-go/ophio?utm_source=godoc)](https://pkg.go.dev/github.com/naja-go/ophio) 
 
 ### Installation
 
 ```shell
 # Install the core.
-go get -u github.com/knadh/koanf/v2
+go get -u github.com/naja-go/ophio
 
 # Install the necessary Provider(s).
-# Available: file, env/v2, posflag, basicflag, confmap, rawbytes,
-#            structs, fs, s3, appconfig/v2, consul/v2, etcd/v2, vault/v2, parameterstore/v2
-# eg: go get -u github.com/knadh/koanf/providers/s3
-# eg: go get -u github.com/knadh/koanf/providers/consul/v2
+# Available: file, env, posflag, basicflag, confmap, rawbytes,
+#            structs, fs, s3, appconfig, consul, etcd, vault, parameterstore
+# eg: go get -u github.com/naja-go/ophio/providers/s3
+# eg: go get -u github.com/naja-go/ophio/providers/consul
 
-go get -u github.com/knadh/koanf/providers/file
+go get -u github.com/naja-go/ophio/providers/file
 
 
 # Install the necessary Parser(s).
-# Available: toml, toml/v2, json, jsonc, yaml, huml, dotenv, hcl, hjson, nestedtext
-# go get -u github.com/knadh/koanf/parsers/$parser
+# Available: toml, json, jsonc, yaml, huml, dotenv, hcl, hjson, nestedtext
+# go get -u github.com/naja-go/ophio/parsers/$parser
 
-go get -u github.com/knadh/koanf/parsers/toml
+go get -u github.com/naja-go/ophio/parsers/toml
 ```
 
 [See the list](#api) of all bundled Providers and Parsers.
@@ -52,12 +52,12 @@ go get -u github.com/knadh/koanf/parsers/toml
 
 ### Concepts
 
-- `koanf.Provider` is a generic interface that provides configuration, for example, from files, environment variables, HTTP sources, or anywhere. The configuration can either be raw bytes that a parser can parse, or it can be a nested `map[string]any` that can be directly loaded.
-- `koanf.Parser` is a generic interface that takes raw bytes, parses, and returns a nested `map[string]any`. For example, JSON and YAML parsers.
-- Once loaded into koanf, configuration are values queried by a delimited key path syntax. eg: `app.server.port`. Any delimiter can be chosen.
-- Configuration from multiple sources can be loaded and merged into a koanf instance, for example, load from a file first and override certain values with flags from the command line.
+- `ophio.Provider` is a generic interface that provides configuration, for example, from files, environment variables, HTTP sources, or anywhere. The configuration can either be raw bytes that a parser can parse, or it can be a nested `map[string]any` that can be directly loaded.
+- `ophio.Parser` is a generic interface that takes raw bytes, parses, and returns a nested `map[string]any`. For example, JSON and YAML parsers.
+- Once loaded into ophio, configuration are values queried by a delimited key path syntax. eg: `app.server.port`. Any delimiter can be chosen.
+- Configuration from multiple sources can be loaded and merged into a ophio instance, for example, load from a file first and override certain values with flags from the command line.
 
-With these two interface implementations, koanf can obtain configuration in any format from any source, parse it, and make it available to an application.
+With these two interface implementations, ophio can obtain configuration in any format from any source, parse it, and make it available to an application.
 
 ### Reading config from files
 
@@ -68,14 +68,14 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/parsers/yaml"
-	"github.com/knadh/koanf/providers/file"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/parsers/yaml"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	// Load JSON config.
@@ -96,7 +96,7 @@ func main() {
 Some providers expose a `Watch()` method that makes the provider watch for changes
 in configuration and trigger a callback to reload the configuration.
 This is not goroutine safe if there are concurrent `*Get()` calls happening on the
-koanf object while it is doing a `Load()`. Such scenarios will need mutex locking.
+ophio object while it is doing a `Load()`. Such scenarios will need mutex locking.
 
 `file, appconfig, vault, consul` providers have a `Watch()` method.
 
@@ -108,14 +108,14 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/parsers/yaml"
-	"github.com/knadh/koanf/providers/file"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/parsers/yaml"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	// Load JSON config.
@@ -141,7 +141,7 @@ func main() {
 
 		// Throw away the old config and load a fresh copy.
 		log.Println("config changed. Reloading ...")
-		k = koanf.New(".")
+		k = ophio.New(".")
 		k.Load(f, json.Parser())
 		k.Print()
 	})
@@ -169,19 +169,19 @@ import (
 	"log"
 	"os"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/parsers/toml"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/toml"
 
 	// TOML version 2 is available at:
-	// "github.com/knadh/koanf/parsers/toml/v2"
+	// "github.com/naja-go/ophio/parsers/toml"
 
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/providers/posflag"
+	"github.com/naja-go/ophio/providers/file"
+	"github.com/naja-go/ophio/providers/posflag"
 	flag "github.com/spf13/pflag"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	// Use the POSIX compliant pflag lib instead of Go's flag lib.
@@ -190,7 +190,7 @@ func main() {
 		fmt.Println(f.FlagUsages())
 		os.Exit(0)
 	}
-	// Path to one or more config files to load into koanf along with some config params.
+	// Path to one or more config files to load into ophio along with some config params.
 	f.StringSlice("conf", []string{"mock/mock.toml"}, "path to one or more .toml config files")
 	f.String("time", "2020-01-01", "a time string")
 	f.String("type", "xxx", "type of the app")
@@ -207,7 +207,7 @@ func main() {
 	// "time" and "type" may have been loaded from the config file, but
 	// they can still be overridden with the values from the command line.
 	// The bundled posflag.Provider takes a flagset from the spf13/pflag lib.
-	// Passing the Koanf instance to posflag helps it deal with default command
+	// Passing the Ophio instance to posflag helps it deal with default command
 	// line flag values that are not present in conf maps from previously loaded
 	// providers.
 	if err := k.Load(posflag.Provider(f, ".", k), nil); err != nil {
@@ -228,14 +228,14 @@ import (
 	"log"
 	"strings"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/env/v2"
-	"github.com/knadh/koanf/providers/file"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/env"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-// Global koanf instance. Use . as the key path delimiter. This can be / or anything.
-var k = koanf.New(".")
+// Global ophio instance. Use . as the key path delimiter. This can be / or anything.
+var k = ophio.New(".")
 
 func main() {
 	// Load JSON config.
@@ -298,13 +298,13 @@ package main
 import (
 	"fmt"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/rawbytes"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/rawbytes"
 )
 
-// Global koanf instance. Use . as the key path delimiter. This can be / or anything.
-var k = koanf.New(".")
+// Global ophio instance. Use . as the key path delimiter. This can be / or anything.
+var k = ophio.New(".")
 
 func main() {
 	b := []byte(`{"type": "rawbytes", "parent1": {"child1": {"type": "rawbytes"}}}`)
@@ -318,7 +318,7 @@ func main() {
 Duration strings used by `Duration()`, `MustDuration()`, and default unmarshalling
 into `time.Duration` fields support Go's duration units plus `d` for fixed 24-hour
 days. For example, `2d`, `1.5d`, and `1d12h` represent 48, 36, and 36 hours.
-`Parser`s can be used to unmarshal and scan the values in a Koanf instance into a struct based on the field tags, and to marshal a Koanf instance back into serialized bytes, for example to JSON or YAML files
+`Parser`s can be used to unmarshal and scan the values in an Ophio instance into a struct based on the field tags, and to marshal an Ophio instance back into serialized bytes, for example to JSON or YAML files
 
 ```go
 package main
@@ -327,14 +327,14 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/file"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-// Global koanf instance. Use . as the key path delimiter. This can be / or anything.
+// Global ophio instance. Use . as the key path delimiter. This can be / or anything.
 var (
-	k      = koanf.New(".")
+	k      = ophio.New(".")
 	parser = json.Parser()
 )
 
@@ -346,13 +346,13 @@ func main() {
 
 	// Structure to unmarshal nested conf to.
 	type childStruct struct {
-		Name       string            `koanf:"name"`
-		Type       string            `koanf:"type"`
-		Empty      map[string]string `koanf:"empty"`
+		Name       string            `ophio:"name"`
+		Type       string            `ophio:"type"`
+		Empty      map[string]string `ophio:"empty"`
 		GrandChild struct {
-			Ids []int `koanf:"ids"`
-			On  bool  `koanf:"on"`
-		} `koanf:"grandchild1"`
+			Ids []int `ophio:"ids"`
+			On  bool  `ophio:"on"`
+		} `ophio:"grandchild1"`
 	}
 
 	var out childStruct
@@ -363,7 +363,7 @@ func main() {
 
 	// Unmarshal with advanced config.
 	out = childStruct{}
-	k.UnmarshalWithConf("parent1.child1", &out, koanf.UnmarshalConf{Tag: "koanf"})
+	k.UnmarshalWithConf("parent1.child1", &out, ophio.UnmarshalConf{Tag: "ophio"})
 	fmt.Println(out)
 
 	// Marshal the instance back to JSON.
@@ -379,9 +379,9 @@ A non-nil `UnmarshalConf.DecoderConfig` can be set to override the default decod
 
 ```go
 // Import github.com/go-viper/mapstructure/v2 for DecoderConfig and decode hooks.
-err := k.UnmarshalWithConf("", &out, koanf.UnmarshalConf{
+err := k.UnmarshalWithConf("", &out, ophio.UnmarshalConf{
     DecoderConfig: &mapstructure.DecoderConfig{
-        DecodeHook:       koanf.DefaultDecodeHook(),
+        DecodeHook:       ophio.DefaultDecodeHook(),
         WeaklyTypedInput: true,
         ErrorUnused:      true,
     },
@@ -399,13 +399,13 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/file"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-// Global koanf instance. Use . as the key path delimiter. This can be / or anything.
-var k = koanf.New(".")
+// Global ophio instance. Use . as the key path delimiter. This can be / or anything.
+var k = ophio.New(".")
 
 func main() {
 	// Load JSON config.
@@ -414,42 +414,42 @@ func main() {
 	}
 
 	type rootFlat struct {
-		Type                        string            `koanf:"type"`
-		Empty                       map[string]string `koanf:"empty"`
-		Parent1Name                 string            `koanf:"parent1.name"`
-		Parent1ID                   int               `koanf:"parent1.id"`
-		Parent1Child1Name           string            `koanf:"parent1.child1.name"`
-		Parent1Child1Type           string            `koanf:"parent1.child1.type"`
-		Parent1Child1Empty          map[string]string `koanf:"parent1.child1.empty"`
-		Parent1Child1Grandchild1IDs []int             `koanf:"parent1.child1.grandchild1.ids"`
-		Parent1Child1Grandchild1On  bool              `koanf:"parent1.child1.grandchild1.on"`
+		Type                        string            `ophio:"type"`
+		Empty                       map[string]string `ophio:"empty"`
+		Parent1Name                 string            `ophio:"parent1.name"`
+		Parent1ID                   int               `ophio:"parent1.id"`
+		Parent1Child1Name           string            `ophio:"parent1.child1.name"`
+		Parent1Child1Type           string            `ophio:"parent1.child1.type"`
+		Parent1Child1Empty          map[string]string `ophio:"parent1.child1.empty"`
+		Parent1Child1Grandchild1IDs []int             `ophio:"parent1.child1.grandchild1.ids"`
+		Parent1Child1Grandchild1On  bool              `ophio:"parent1.child1.grandchild1.on"`
 	}
 
 	// Unmarshal the whole root with FlatPaths: True.
 	var o1 rootFlat
-	k.UnmarshalWithConf("", &o1, koanf.UnmarshalConf{Tag: "koanf", FlatPaths: true})
+	k.UnmarshalWithConf("", &o1, ophio.UnmarshalConf{Tag: "ophio", FlatPaths: true})
 	fmt.Println(o1)
 
 	// Unmarshal a child structure of "parent1".
 	type subFlat struct {
-		Name                 string            `koanf:"name"`
-		ID                   int               `koanf:"id"`
-		Child1Name           string            `koanf:"child1.name"`
-		Child1Type           string            `koanf:"child1.type"`
-		Child1Empty          map[string]string `koanf:"child1.empty"`
-		Child1Grandchild1IDs []int             `koanf:"child1.grandchild1.ids"`
-		Child1Grandchild1On  bool              `koanf:"child1.grandchild1.on"`
+		Name                 string            `ophio:"name"`
+		ID                   int               `ophio:"id"`
+		Child1Name           string            `ophio:"child1.name"`
+		Child1Type           string            `ophio:"child1.type"`
+		Child1Empty          map[string]string `ophio:"child1.empty"`
+		Child1Grandchild1IDs []int             `ophio:"child1.grandchild1.ids"`
+		Child1Grandchild1On  bool              `ophio:"child1.grandchild1.on"`
 	}
 
 	var o2 subFlat
-	k.UnmarshalWithConf("parent1", &o2, koanf.UnmarshalConf{Tag: "koanf", FlatPaths: true})
+	k.UnmarshalWithConf("parent1", &o2, ophio.UnmarshalConf{Tag: "ophio", FlatPaths: true})
 	fmt.Println(o2)
 }
 ```
 
 #### Reading from nested maps
 
-The bundled `confmap` provider takes a `map[string]any` that can be loaded into a koanf instance. 
+The bundled `confmap` provider takes a `map[string]any` that can be loaded into a ophio instance. 
 
 ```go
 package main
@@ -458,15 +458,15 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/providers/confmap"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/parsers/yaml"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/providers/confmap"
+	"github.com/naja-go/ophio/providers/file"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/parsers/yaml"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	// Load default values using the confmap provider.
@@ -492,7 +492,7 @@ func main() {
 
 #### Reading from struct 
 
-The bundled `structs` provider can be used to read data from a struct to load into a koanf instance.
+The bundled `structs` provider can be used to read data from a struct to load into a ophio instance.
 
 ```go
 package main
@@ -500,37 +500,37 @@ package main
 import (
 	"fmt"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/providers/structs"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/providers/structs"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 type parentStruct struct {
-	Name   string      `koanf:"name"`
-	ID     int         `koanf:"id"`
-	Child1 childStruct `koanf:"child1"`
+	Name   string      `ophio:"name"`
+	ID     int         `ophio:"id"`
+	Child1 childStruct `ophio:"child1"`
 }
 type childStruct struct {
-	Name        string            `koanf:"name"`
-	Type        string            `koanf:"type"`
-	Empty       map[string]string `koanf:"empty"`
-	Grandchild1 grandchildStruct  `koanf:"grandchild1"`
+	Name        string            `ophio:"name"`
+	Type        string            `ophio:"type"`
+	Empty       map[string]string `ophio:"empty"`
+	Grandchild1 grandchildStruct  `ophio:"grandchild1"`
 }
 type grandchildStruct struct {
-	Ids []int `koanf:"ids"`
-	On  bool  `koanf:"on"`
+	Ids []int `ophio:"ids"`
+	On  bool  `ophio:"on"`
 }
 type sampleStruct struct {
-	Type    string            `koanf:"type"`
-	Empty   map[string]string `koanf:"empty"`
-	Parent1 parentStruct      `koanf:"parent1"`
+	Type    string            `ophio:"type"`
+	Empty   map[string]string `ophio:"empty"`
+	Parent1 parentStruct      `ophio:"parent1"`
 }
 
 func main() {
 	// Load default values using the structs provider.
-	// We provide a struct along with the struct tag `koanf` to the
+	// We provide a struct along with the struct tag `ophio` to the
 	// provider.
 	k.Load(structs.Provider(sampleStruct{
 		Type:  "json",
@@ -548,14 +548,14 @@ func main() {
 				},
 			},
 		},
-	}, "koanf"), nil)
+	}, "ophio"), nil)
 
 	fmt.Printf("name is = `%s`\n", k.String("parent1.child1.name"))
 }
 ```
 ### Merge behavior
 #### Default behavior
-The default behavior when you create Koanf this way is: `koanf.New(delim)` that the latest loaded configuration will
+The default behavior when you create Ophio this way is: `ophio.New(delim)` that the latest loaded configuration will
 merge with the previous one.
 
 For example:
@@ -578,18 +578,18 @@ import (
 	"errors"
 	"log"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/maps"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/parsers/yaml"
-	"github.com/knadh/koanf/providers/file"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/maps"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/parsers/yaml"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-var conf = koanf.Conf{
+var conf = ophio.Conf{
 	Delim:       ".",
 	StrictMerge: true,
 }
-var k = koanf.NewWithConf(conf)
+var k = ophio.NewWithConf(conf)
 
 func main() {
 	yamlPath := "mock/mock.yml"
@@ -610,16 +610,16 @@ For example: merging JSON and YAML will most likely fail because JSON treats int
 
 ### Order of merge and key case sensitivity
 
-- Config keys are case-sensitive in koanf. For example, `app.server.port` and `APP.SERVER.port` are not the same.
-- koanf does not impose any ordering on loading config from various providers. Every successive `Load()` or `Merge()` merges new config into the existing config. That is, it is possible to load environment variables first, then files on top of it, and then command line variables on top of it, or any such order.
+- Config keys are case-sensitive in ophio. For example, `app.server.port` and `APP.SERVER.port` are not the same.
+- ophio does not impose any ordering on loading config from various providers. Every successive `Load()` or `Merge()` merges new config into the existing config. That is, it is possible to load environment variables first, then files on top of it, and then command line variables on top of it, or any such order.
 
 ### Custom Providers and Parsers
 
-A Provider returns a nested `map[string]any` config that can be loaded directly into koanf with `koanf.Load()` or it can return raw bytes that can be parsed with a Parser (again, loaded using `koanf.Load()`. Writing Providers and Parsers are easy. See the bundled implementations in the [providers](https://github.com/knadh/koanf/tree/master/providers) and [parsers](https://github.com/knadh/koanf/tree/master/parsers) directories.
+A Provider returns a nested `map[string]any` config that can be loaded directly into ophio with `ophio.Load()` or it can return raw bytes that can be parsed with a Parser (again, loaded using `ophio.Load()`. Writing Providers and Parsers are easy. See the bundled implementations in the [providers](providers) and [parsers](parsers) directories.
 
 ### Custom merge strategies
 
-By default, when merging two config sources using `Load()`, koanf recursively merges keys of nested maps (`map[string]any`),
+By default, when merging two config sources using `Load()`, ophio recursively merges keys of nested maps (`map[string]any`),
 while static values are overwritten (slices, strings, etc). This behaviour can be changed by providing a custom merge function with the `WithMergeFunc` option.
 
 ```go
@@ -629,18 +629,18 @@ import (
 	"errors"
 	"log"
 
-	"github.com/knadh/koanf/v2"
-	"github.com/knadh/koanf/maps"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/parsers/yaml"
-	"github.com/knadh/koanf/providers/file"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/maps"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/parsers/yaml"
+	"github.com/naja-go/ophio/providers/file"
 )
 
-var conf = koanf.Conf{
+var conf = ophio.Conf{
 	Delim:       ".",
 	StrictMerge: true,
 }
-var k = koanf.NewWithConf(conf)
+var k = ophio.NewWithConf(conf)
 
 func main() {
 	yamlPath := "mock/mock.yml"
@@ -649,7 +649,7 @@ func main() {
 	}
 
 	jsonPath := "mock/mock.json"
-	if err := k.Load(file.Provider(jsonPath), json.Parser(), koanf.WithMergeFunc(func(src, dest map[string]any) error {
+	if err := k.Load(file.Provider(jsonPath), json.Parser(), ophio.WithMergeFunc(func(src, dest map[string]any) error {
      // Your custom logic, copying values from src into dst
      return nil
     })); err != nil {
@@ -660,11 +660,11 @@ func main() {
 
 ## API
 
-See the full API documentation of all available methods at https://pkg.go.dev/github.com/knadh/koanf/v2#section-documentation
+See the full API documentation of all available methods at https://pkg.go.dev/github.com/naja-go/ophio#section-documentation
 
 ### Bundled Providers
 
-Install with `go get -u github.com/knadh/koanf/providers/$provider`
+Install with `go get -u github.com/naja-go/ophio/providers/$provider`
 
 | Package             | Provider                                                      | Description                                                                                                                                                                           |
 | ------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -672,16 +672,16 @@ Install with `go get -u github.com/knadh/koanf/providers/$provider`
 | fs      | `fs.Provider(f fs.FS, filepath string)`                              | (**Experimental**) Reads a file from fs.FS and returns the raw bytes to be parsed. The provider requires `go v1.16` or higher.                                            |
 | basicflag | `basicflag.Provider(f *flag.FlagSet, delim string)`           | Takes a stdlib `flag.FlagSet`                                                                                                                                                        |
 | posflag   | `posflag.Provider(f *pflag.FlagSet, delim string)`            | Takes an `spf13/pflag.FlagSet` (advanced POSIX compatible flags with multiple types) and provides a nested config map based on delim.                                                 |
-| env/v2       | `env.Provider(prefix, delim string, f func(s string) string)` | Takes an optional prefix to filter env variables by, an optional function that takes and returns a string to transform env variables, and returns a nested config map based on delim. |
+| env          | `env.Provider(prefix, delim string, f func(s string) string)` | Takes an optional prefix to filter env variables by, an optional function that takes and returns a string to transform env variables, and returns a nested config map based on delim. |
 | confmap   | `confmap.Provider(mp map[string]any, delim string)`   | Takes a premade `map[string]any` conf map. If delim is provided, the keys are assumed to be flattened, thus unflattened using delim.                                          |
 | structs   | `structs.Provider(s any, tag string)`                 | Takes a struct and struct tag.                                                                                                                                                        |
 | s3        | `s3.Provider(s3.S3Config{})`                                  | Takes a s3 config struct.                                                                                                                                                             |
-| rawbytes  | `rawbytes.Provider(b []byte)`                                 | Takes a raw `[]byte` slice to be parsed with a koanf.Parser                                                                                                                           |
-| vault/v2     | `vault.Provider(vault.Config{})`                              | Hashicorp Vault provider                                                                                                                           |
-| appconfig/v2     | `vault.AppConfig(appconfig.Config{})`                              | AWS AppConfig provider                                                                                                                           |
-| etcd/v2     | `etcd.Provider(etcd.Config{})`                              | CNCF etcd provider                                                                                                                           |
-| consul/v2     | `consul.Provider(consul.Config{})`                              | Hashicorp Consul provider                                                                                                                           |
-| parameterstore/v2 | `parameterstore.Provider(parameterstore.Config{})` | AWS Systems Manager Parameter Store provider |
+| rawbytes  | `rawbytes.Provider(b []byte)`                                 | Takes a raw `[]byte` slice to be parsed with a ophio.Parser                                                                                                                           |
+| vault        | `vault.Provider(vault.Config{})`                              | Hashicorp Vault provider                                                                                                                           |
+| appconfig        | `vault.AppConfig(appconfig.Config{})`                              | AWS AppConfig provider                                                                                                                           |
+| etcd        | `etcd.Provider(etcd.Config{})`                              | CNCF etcd provider                                                                                                                           |
+| consul        | `consul.Provider(consul.Config{})`                              | Hashicorp Consul provider                                                                                                                           |
+| parameterstore    | `parameterstore.Provider(parameterstore.Config{})` | AWS Systems Manager Parameter Store provider |
 | gcpsecretmanager | `gcpsecretmanager.Provider(gcpsecretmanager.Config{})` | Google Cloud Secret Manager provider |
 | cliflagv2  |  `cliflagv2.Provider(ctx *cli.Context, delimiter string)` |  Reads commands and flags from urfave/cli/v2 context including global flags and nested command flags and provides a nested config map based on delim. |
 | cliflagv3  |  `cliflagv3.Provider(ctx *cli.Context, delimiter string)` |  Reads commands and flags from urfave/cli/v3 and provides a nested config map based on delim. |
@@ -690,15 +690,14 @@ Install with `go get -u github.com/knadh/koanf/providers/$provider`
 
 ### Bundled Parsers
 
-Install with `go get -u github.com/knadh/koanf/parsers/$parser`
+Install with `go get -u github.com/naja-go/ophio/parsers/$parser`
 
 | Package      | Parser                           | Description                                                                                                                                               |
 | ------------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | json       | `json.Parser()`                  | Parses JSON bytes into a nested map                                                                                                                       |
 | jsonc      | `jsonc.Parser()`                 | Parses JSONC (JSON with comments and trailing commas) bytes into a nested map                                                                             |
 | yaml       | `yaml.Parser()`                  | Parses YAML bytes into a nested map                                                                                                                       |
-| toml       | `toml.Parser()`                  | Parses TOML bytes into a nested map                                                                                                                       |
-| toml/v2    | `toml.Parser()`                  | Parses TOML bytes into a nested map (using go-toml v2)                                                                                                    |
+| toml       | `toml.Parser()`                  | Parses TOML bytes into a nested map (using go-toml v2)                                                                                                    |
 | dotenv     | `dotenv.Parser()`              | Parses DotEnv bytes into a flat map                                                                                                                       |
 | hcl        | `hcl.Parser(flattenSlices bool)` | Parses Hashicorp HCL bytes into a nested map. `flattenSlices` is recommended to be set to true. [Read more](https://github.com/hashicorp/hcl/issues/162). |
 | hjson		 | `hjson.Parser()`					| Parses HJSON bytes into a nested map                                                                                                                     |
@@ -716,7 +715,7 @@ Install with `go get -u github.com/knadh/koanf/parsers/$parser`
 
 ### Alternative to viper
 
-koanf is a [lightweight](https://github.com/knadh/koanf/blob/master/go.mod) alternative to the popular [spf13/viper](https://github.com/spf13/viper). It was written as a result of multiple stumbling blocks encountered with some of viper's fundamental flaws.
+Ophio (like koanf, which it forks) is a [lightweight](go.mod) alternative to the popular [spf13/viper](https://github.com/spf13/viper). It was written as a result of multiple stumbling blocks encountered with some of viper's fundamental flaws.
 
 - viper breaks JSON, YAML, TOML, HCL language specs by [forcibly lowercasing keys](https://github.com/spf13/viper/pull/635).
 - Significantly bloats [build sizes](https://github.com/knadh/koanf/wiki/Comparison-with-spf13-viper).

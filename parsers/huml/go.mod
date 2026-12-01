@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/huml
+module github.com/naja-go/ophio/parsers/huml
 
 go 1.24.4
 

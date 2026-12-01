@@ -1,4 +1,4 @@
-package koanf_test
+package ophio_test
 
 import (
 	"math/big"
@@ -8,18 +8,18 @@ import (
 	"time"
 
 	"github.com/go-viper/mapstructure/v2"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
 	"github.com/stretchr/testify/require"
 )
 
 func TestDurationDecodeErrors(t *testing.T) {
 	for _, input := range []string{"invalid", "1", "1w", "1d-2h", "999999999999999999999999d"} {
-		k := koanf.New(".")
+		k := ophio.New(".")
 		require.NoError(t, k.Set("duration", input))
 
 		var out struct{ Duration time.Duration }
 		got := k.Unmarshal("", &out)
-		want := k.UnmarshalWithConf("", &out, koanf.UnmarshalConf{
+		want := k.UnmarshalWithConf("", &out, ophio.UnmarshalConf{
 			DecoderConfig: &mapstructure.DecoderConfig{
 				DecodeHook: mapstructure.StringToTimeDurationHookFunc(),
 			},
@@ -58,7 +58,7 @@ func TestDurationDays(t *testing.T) {
 		{"-106751d23h47m16.854775808s", time.Duration(-1 << 63)},
 	} {
 		t.Run(tt.input, func(t *testing.T) {
-			k := koanf.New(".")
+			k := ophio.New(".")
 			require.NoError(t, k.Set("duration", tt.input))
 			require.Equal(t, tt.want, k.Duration("duration"))
 			if tt.want == 0 {
@@ -81,7 +81,7 @@ func TestDurationDaysInvalid(t *testing.T) {
 		"-106751d23h47m16.854775809s", "999999999999999999999999d",
 	} {
 		t.Run(input, func(t *testing.T) {
-			k := koanf.New(".")
+			k := ophio.New(".")
 			require.NoError(t, k.Set("duration", input))
 			require.Zero(t, k.Duration("duration"))
 			require.Panics(t, func() { k.MustDuration("duration") })
@@ -93,7 +93,7 @@ func TestDurationDaysInvalid(t *testing.T) {
 
 func TestDurationNumeric(t *testing.T) {
 	for _, input := range []any{int64(1234), "1234", time.Duration(1234)} {
-		k := koanf.New(".")
+		k := ophio.New(".")
 		require.NoError(t, k.Set("duration", input))
 		require.Equal(t, time.Duration(1234), k.Duration("duration"))
 		require.Equal(t, time.Duration(1234), k.MustDuration("duration"))
@@ -113,7 +113,7 @@ func TestDurationUnmarshalDefinedString(t *testing.T) {
 		{"1d-2h", 0, true},
 	} {
 		t.Run(string(tt.input), func(t *testing.T) {
-			k := koanf.New(".")
+			k := ophio.New(".")
 			require.NoError(t, k.Set("duration", tt.input))
 
 			var out struct{ Duration time.Duration }
@@ -134,7 +134,7 @@ func FuzzDurationDays(f *testing.F) {
 	}
 	grammar := regexp.MustCompile(`^[+-]?(?:0|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:ns|us|µs|μs|ms|s|m|h|d)(?:(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:ns|us|µs|μs|ms|s|m|h|d))*)$`)
 	f.Fuzz(func(t *testing.T, s string) {
-		k := koanf.New(".")
+		k := ophio.New(".")
 		require.NoError(t, k.Set("duration", s))
 		var out struct{ Duration time.Duration }
 		err := k.Unmarshal("", &out)
@@ -172,7 +172,7 @@ func FuzzDurationDaysDecimal(f *testing.F) {
 
 		hours := want.FloatString(precision) + "h"
 		expected, expectedErr := time.ParseDuration(hours)
-		k := koanf.New(".")
+		k := ophio.New(".")
 		require.NoError(t, k.Set("duration", s+"d"))
 		var out struct{ Duration time.Duration }
 		err := k.Unmarshal("", &out)

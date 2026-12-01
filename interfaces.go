@@ -1,4 +1,4 @@
-package koanf
+package ophio
 
 // Provider represents a configuration provider. Providers can
 // read configuration from a source (file, HTTP etc.)

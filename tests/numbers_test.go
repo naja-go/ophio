@@ -1,4 +1,4 @@
-package koanf_test
+package ophio_test
 
 import (
 	"fmt"
@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/knadh/koanf/providers/confmap"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/providers/confmap"
+	"github.com/naja-go/ophio/providers/file"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -17,7 +17,7 @@ import (
 func TestIntGettersNativeRange(t *testing.T) {
 	for _, value := range []int64{math.MinInt32, math.MaxInt32, math.MinInt32 - 1, math.MaxInt32 + 1, 1<<32 + 1} {
 		t.Run(strconv.FormatInt(value, 10), func(t *testing.T) {
-			k := koanf.New(".")
+			k := ophio.New(".")
 			require.NoError(t, k.Load(confmap.Provider(map[string]any{
 				"scalar": value,
 				"text":   fmt.Sprint(value),
@@ -50,94 +50,94 @@ func TestIntGettersNativeRange(t *testing.T) {
 func TestGetNumbers(t *testing.T) {
 	assert := assert.New(t)
 	for _, c := range cases {
-		c.koanf = koanf.New(delim)
-		require.NoError(t, c.koanf.Load(file.Provider(c.file), c.parser))
+		c.ophio = ophio.New(delim)
+		require.NoError(t, c.ophio.Load(file.Provider(c.file), c.parser))
 
 		// Int.
-		assert.Equal(int64(0), c.koanf.Int64("xxxx"))
-		assert.Equal(int64(1234), c.koanf.Int64("parent1.id"))
+		assert.Equal(int64(0), c.ophio.Int64("xxxx"))
+		assert.Equal(int64(1234), c.ophio.Int64("parent1.id"))
 
-		assert.Equal(int(0), c.koanf.Int("xxxx"))
-		assert.Equal(int(1234), c.koanf.Int("parent1.id"))
+		assert.Equal(int(0), c.ophio.Int("xxxx"))
+		assert.Equal(int(1234), c.ophio.Int("parent1.id"))
 
-		assert.Equal([]int64{}, c.koanf.Int64s("xxxx"))
-		assert.Equal([]int64{1, 2, 3}, c.koanf.Int64s("parent1.child1.grandchild1.ids"))
+		assert.Equal([]int64{}, c.ophio.Int64s("xxxx"))
+		assert.Equal([]int64{1, 2, 3}, c.ophio.Int64s("parent1.child1.grandchild1.ids"))
 
-		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.koanf.Int64Map("parent1.intmap"))
-		assert.Equal(map[string]int64{}, c.koanf.Int64Map("parent1.boolmap"))
-		assert.Equal(map[string]int64{}, c.koanf.Int64Map("xxxx"))
-		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.koanf.Int64Map("parent1.floatmap"))
+		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.ophio.Int64Map("parent1.intmap"))
+		assert.Equal(map[string]int64{}, c.ophio.Int64Map("parent1.boolmap"))
+		assert.Equal(map[string]int64{}, c.ophio.Int64Map("xxxx"))
+		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.ophio.Int64Map("parent1.floatmap"))
 
-		assert.Equal([]int{1, 2, 3}, c.koanf.Ints("parent1.child1.grandchild1.ids"))
-		assert.Equal([]int{}, c.koanf.Ints("xxxx"))
+		assert.Equal([]int{1, 2, 3}, c.ophio.Ints("parent1.child1.grandchild1.ids"))
+		assert.Equal([]int{}, c.ophio.Ints("xxxx"))
 
-		assert.Equal(map[string]int{"key1": 1, "key2": 1, "key3": 1}, c.koanf.IntMap("parent1.intmap"))
-		assert.Equal(map[string]int{}, c.koanf.IntMap("parent1.boolmap"))
-		assert.Equal(map[string]int{}, c.koanf.IntMap("xxxx"))
+		assert.Equal(map[string]int{"key1": 1, "key2": 1, "key3": 1}, c.ophio.IntMap("parent1.intmap"))
+		assert.Equal(map[string]int{}, c.ophio.IntMap("parent1.boolmap"))
+		assert.Equal(map[string]int{}, c.ophio.IntMap("xxxx"))
 
 		// Float.
-		assert.Equal(float64(0), c.koanf.Float64("xxx"))
-		assert.Equal(float64(1234), c.koanf.Float64("parent1.id"))
+		assert.Equal(float64(0), c.ophio.Float64("xxx"))
+		assert.Equal(float64(1234), c.ophio.Float64("parent1.id"))
 
-		assert.Equal([]float64{}, c.koanf.Float64s("xxxx"))
-		assert.Equal([]float64{1, 2, 3}, c.koanf.Float64s("parent1.child1.grandchild1.ids"))
+		assert.Equal([]float64{}, c.ophio.Float64s("xxxx"))
+		assert.Equal([]float64{1, 2, 3}, c.ophio.Float64s("parent1.child1.grandchild1.ids"))
 
-		assert.Equal(map[string]float64{"key1": 1, "key2": 1, "key3": 1}, c.koanf.Float64Map("parent1.intmap"))
-		assert.Equal(map[string]float64{"key1": 1.1, "key2": 1.2, "key3": 1.3}, c.koanf.Float64Map("parent1.floatmap"))
-		assert.Equal(map[string]float64{}, c.koanf.Float64Map("parent1.boolmap"))
-		assert.Equal(map[string]float64{}, c.koanf.Float64Map("xxxx"))
+		assert.Equal(map[string]float64{"key1": 1, "key2": 1, "key3": 1}, c.ophio.Float64Map("parent1.intmap"))
+		assert.Equal(map[string]float64{"key1": 1.1, "key2": 1.2, "key3": 1.3}, c.ophio.Float64Map("parent1.floatmap"))
+		assert.Equal(map[string]float64{}, c.ophio.Float64Map("parent1.boolmap"))
+		assert.Equal(map[string]float64{}, c.ophio.Float64Map("xxxx"))
 	}
 }
 
 func TestMustGetNumbers(t *testing.T) {
 	assert := assert.New(t)
 	for _, c := range cases {
-		c.koanf = koanf.New(delim)
-		require.NoError(t, c.koanf.Load(file.Provider(c.file), c.parser))
+		c.ophio = ophio.New(delim)
+		require.NoError(t, c.ophio.Load(file.Provider(c.file), c.parser))
 
 		// Int.
-		assert.Panics(func() { c.koanf.MustInt64("xxxx") })
-		assert.Equal(int64(1234), c.koanf.MustInt64("parent1.id"))
-		assert.Equal(int64(-1234), c.koanf.MustInt64("negative_int"))
+		assert.Panics(func() { c.ophio.MustInt64("xxxx") })
+		assert.Equal(int64(1234), c.ophio.MustInt64("parent1.id"))
+		assert.Equal(int64(-1234), c.ophio.MustInt64("negative_int"))
 
-		assert.Panics(func() { c.koanf.MustInt("xxxx") })
-		assert.Equal(int(1234), c.koanf.MustInt("parent1.id"))
-		assert.Equal(int(-1234), c.koanf.MustInt("negative_int"))
+		assert.Panics(func() { c.ophio.MustInt("xxxx") })
+		assert.Equal(int(1234), c.ophio.MustInt("parent1.id"))
+		assert.Equal(int(-1234), c.ophio.MustInt("negative_int"))
 
-		assert.Panics(func() { c.koanf.MustInt64s("xxxx") })
-		assert.Equal([]int64{1, 2, 3}, c.koanf.MustInt64s("parent1.child1.grandchild1.ids"))
+		assert.Panics(func() { c.ophio.MustInt64s("xxxx") })
+		assert.Equal([]int64{1, 2, 3}, c.ophio.MustInt64s("parent1.child1.grandchild1.ids"))
 
-		assert.Panics(func() { c.koanf.MustInt64Map("xxxx") })
-		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.koanf.MustInt64Map("parent1.intmap"))
+		assert.Panics(func() { c.ophio.MustInt64Map("xxxx") })
+		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.ophio.MustInt64Map("parent1.intmap"))
 
-		assert.Panics(func() { c.koanf.MustInt64Map("parent1.boolmap") })
-		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.koanf.MustInt64Map("parent1.floatmap"))
+		assert.Panics(func() { c.ophio.MustInt64Map("parent1.boolmap") })
+		assert.Equal(map[string]int64{"key1": 1, "key2": 1, "key3": 1}, c.ophio.MustInt64Map("parent1.floatmap"))
 
-		assert.Panics(func() { c.koanf.MustInts("xxxx") })
-		assert.Equal([]int{1, 2, 3}, c.koanf.MustInts("parent1.child1.grandchild1.ids"))
+		assert.Panics(func() { c.ophio.MustInts("xxxx") })
+		assert.Equal([]int{1, 2, 3}, c.ophio.MustInts("parent1.child1.grandchild1.ids"))
 
-		assert.Panics(func() { c.koanf.MustIntMap("xxxx") })
-		assert.Panics(func() { c.koanf.MustIntMap("parent1.boolmap") })
-		assert.Equal(map[string]int{"key1": 1, "key2": 1, "key3": 1}, c.koanf.MustIntMap("parent1.intmap"))
+		assert.Panics(func() { c.ophio.MustIntMap("xxxx") })
+		assert.Panics(func() { c.ophio.MustIntMap("parent1.boolmap") })
+		assert.Equal(map[string]int{"key1": 1, "key2": 1, "key3": 1}, c.ophio.MustIntMap("parent1.intmap"))
 
 		// Float.
-		assert.Panics(func() { c.koanf.MustFloat64("xxxx") })
-		assert.Equal(float64(1234), c.koanf.MustFloat64("parent1.id"))
+		assert.Panics(func() { c.ophio.MustFloat64("xxxx") })
+		assert.Equal(float64(1234), c.ophio.MustFloat64("parent1.id"))
 
-		assert.Panics(func() { c.koanf.MustFloat64s("xxxx") })
-		assert.Equal([]float64{1, 2, 3}, c.koanf.MustFloat64s("parent1.child1.grandchild1.ids"))
+		assert.Panics(func() { c.ophio.MustFloat64s("xxxx") })
+		assert.Equal([]float64{1, 2, 3}, c.ophio.MustFloat64s("parent1.child1.grandchild1.ids"))
 
-		assert.Panics(func() { c.koanf.MustFloat64Map("xxxx") })
-		assert.Panics(func() { c.koanf.MustFloat64Map("parent1.boolmap") })
-		assert.Equal(map[string]float64{"key1": 1.1, "key2": 1.2, "key3": 1.3}, c.koanf.MustFloat64Map("parent1.floatmap"))
-		assert.Equal(map[string]float64{"key1": 1, "key2": 1, "key3": 1}, c.koanf.MustFloat64Map("parent1.intmap"))
+		assert.Panics(func() { c.ophio.MustFloat64Map("xxxx") })
+		assert.Panics(func() { c.ophio.MustFloat64Map("parent1.boolmap") })
+		assert.Equal(map[string]float64{"key1": 1.1, "key2": 1.2, "key3": 1.3}, c.ophio.MustFloat64Map("parent1.floatmap"))
+		assert.Equal(map[string]float64{"key1": 1, "key2": 1, "key3": 1}, c.ophio.MustFloat64Map("parent1.intmap"))
 	}
 }
 
 // TestConvertInt64 tests various int64 conversion/overflow scenarios.
 func TestConvertInt64(t *testing.T) {
 	assert := assert.New(t)
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 
 	assert.Nil(k.Load(confmap.Provider(map[string]any{
 		// Good values.
@@ -179,17 +179,17 @@ func TestNumberGettersNativeMaps(t *testing.T) {
 	for _, tt := range []struct {
 		name  string
 		value any
-		get   func(*koanf.Koanf, string) any
+		get   func(*ophio.Ophio, string) any
 	}{
-		{"int", map[string]int{"a": 1, "b": 2}, func(k *koanf.Koanf, path string) any { return k.IntMap(path) }},
-		{"int64", map[string]int64{"a": 1 << 54, "b": -2}, func(k *koanf.Koanf, path string) any { return k.Int64Map(path) }},
-		{"float64", map[string]float64{"a": 1.5, "b": -2.5}, func(k *koanf.Koanf, path string) any { return k.Float64Map(path) }},
-		{"nil_int", map[string]int(nil), func(k *koanf.Koanf, path string) any { return k.IntMap(path) }},
-		{"nil_int64", map[string]int64(nil), func(k *koanf.Koanf, path string) any { return k.Int64Map(path) }},
-		{"nil_float64", map[string]float64(nil), func(k *koanf.Koanf, path string) any { return k.Float64Map(path) }},
+		{"int", map[string]int{"a": 1, "b": 2}, func(k *ophio.Ophio, path string) any { return k.IntMap(path) }},
+		{"int64", map[string]int64{"a": 1 << 54, "b": -2}, func(k *ophio.Ophio, path string) any { return k.Int64Map(path) }},
+		{"float64", map[string]float64{"a": 1.5, "b": -2.5}, func(k *ophio.Ophio, path string) any { return k.Float64Map(path) }},
+		{"nil_int", map[string]int(nil), func(k *ophio.Ophio, path string) any { return k.IntMap(path) }},
+		{"nil_int64", map[string]int64(nil), func(k *ophio.Ophio, path string) any { return k.Int64Map(path) }},
+		{"nil_float64", map[string]float64(nil), func(k *ophio.Ophio, path string) any { return k.Float64Map(path) }},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			k := koanf.New(delim)
+			k := ophio.New(delim)
 			require.NoError(t, k.Load(confmap.Provider(map[string]any{"value": tt.value}, ""), nil))
 			got := tt.get(k, "value")
 			require.NotNil(t, got)
@@ -216,7 +216,7 @@ func TestNumberGettersNativeMaps(t *testing.T) {
 func TestFloat64Overflow(t *testing.T) {
 	for _, value := range []string{"1e1000", "-1e1000"} {
 		t.Run(value, func(t *testing.T) {
-			k := koanf.New(delim)
+			k := ophio.New(delim)
 			require.NoError(t, k.Set("number", value))
 			assert.Equal(t, float64(0), k.Float64("number"))
 			assert.Panics(t, func() { k.MustFloat64("number") })

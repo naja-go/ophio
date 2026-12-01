@@ -1,4 +1,4 @@
-package koanf_test
+package ophio_test
 
 import (
 	encjson "encoding/json"
@@ -13,19 +13,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/knadh/koanf/parsers/dotenv"
-	"github.com/knadh/koanf/parsers/hcl"
-	"github.com/knadh/koanf/parsers/hjson"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/parsers/toml"
-	"github.com/knadh/koanf/parsers/yaml"
-	"github.com/knadh/koanf/providers/basicflag"
-	"github.com/knadh/koanf/providers/confmap"
-	"github.com/knadh/koanf/providers/env/v2"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/providers/posflag"
-	"github.com/knadh/koanf/providers/rawbytes"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/dotenv"
+	"github.com/naja-go/ophio/parsers/hcl"
+	"github.com/naja-go/ophio/parsers/hjson"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/parsers/toml"
+	"github.com/naja-go/ophio/parsers/yaml"
+	"github.com/naja-go/ophio/providers/basicflag"
+	"github.com/naja-go/ophio/providers/confmap"
+	"github.com/naja-go/ophio/providers/env"
+	"github.com/naja-go/ophio/providers/file"
+	"github.com/naja-go/ophio/providers/posflag"
+	"github.com/naja-go/ophio/providers/rawbytes"
 	"github.com/spf13/pflag"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -211,57 +211,57 @@ id -> 5678
 name -> parent2`
 
 type Case struct {
-	koanf    *koanf.Koanf
+	ophio    *ophio.Ophio
 	file     string
-	parser   koanf.Parser
+	parser   ophio.Parser
 	typeName string
 }
 
 // 'Flat' Case instances to be used in multiple tests. These will not be
 // mutated.
 var flatCases = []Case{
-	{koanf: koanf.New(delim), file: mockDotEnv, parser: dotenv.Parser(), typeName: "dotenv"},
+	{ophio: ophio.New(delim), file: mockDotEnv, parser: dotenv.Parser(), typeName: "dotenv"},
 }
 
 // Case instances to be used in multiple tests. These will not be mutated.
 var cases = []Case{
-	{koanf: koanf.New(delim), file: mockJSON, parser: json.Parser(), typeName: "json"},
-	{koanf: koanf.New(delim), file: mockYAML, parser: yaml.Parser(), typeName: "yml"},
-	{koanf: koanf.New(delim), file: mockTOML, parser: toml.Parser(), typeName: "toml"},
-	{koanf: koanf.New(delim), file: mockHCL, parser: hcl.Parser(true), typeName: "hcl"},
-	{koanf: koanf.New(delim), file: mockHJSON, parser: hjson.Parser(), typeName: "hjson"},
+	{ophio: ophio.New(delim), file: mockJSON, parser: json.Parser(), typeName: "json"},
+	{ophio: ophio.New(delim), file: mockYAML, parser: yaml.Parser(), typeName: "yml"},
+	{ophio: ophio.New(delim), file: mockTOML, parser: toml.Parser(), typeName: "toml"},
+	{ophio: ophio.New(delim), file: mockHCL, parser: hcl.Parser(true), typeName: "hcl"},
+	{ophio: ophio.New(delim), file: mockHJSON, parser: hjson.Parser(), typeName: "hjson"},
 }
 
 func init() {
-	// Preload 4 Koanf instances with their providers and config.
-	if err := cases[0].koanf.Load(file.Provider(cases[0].file), json.Parser()); err != nil {
+	// Preload 4 Ophio instances with their providers and config.
+	if err := cases[0].ophio.Load(file.Provider(cases[0].file), json.Parser()); err != nil {
 		log.Fatalf("error loading config file: %v", err)
 	}
-	if err := cases[1].koanf.Load(file.Provider(cases[1].file), yaml.Parser()); err != nil {
+	if err := cases[1].ophio.Load(file.Provider(cases[1].file), yaml.Parser()); err != nil {
 		log.Fatalf("error loading config file: %v", err)
 	}
-	if err := cases[2].koanf.Load(file.Provider(cases[2].file), toml.Parser()); err != nil {
+	if err := cases[2].ophio.Load(file.Provider(cases[2].file), toml.Parser()); err != nil {
 		log.Fatalf("error loading config file: %v", err)
 	}
-	if err := cases[3].koanf.Load(file.Provider(cases[3].file), hcl.Parser(true)); err != nil {
+	if err := cases[3].ophio.Load(file.Provider(cases[3].file), hcl.Parser(true)); err != nil {
 		log.Fatalf("error loading config file: %v", err)
 	}
-	if err := cases[4].koanf.Load(file.Provider(cases[4].file), hjson.Parser()); err != nil {
+	if err := cases[4].ophio.Load(file.Provider(cases[4].file), hjson.Parser()); err != nil {
 		log.Fatalf("error loading config file: %v", err)
 	}
 
-	// Preload 1 'flat' Koanf instances with their providers and config.
-	if err := flatCases[0].koanf.Load(file.Provider(flatCases[0].file), dotenv.Parser()); err != nil {
+	// Preload 1 'flat' Ophio instances with their providers and config.
+	if err := flatCases[0].ophio.Load(file.Provider(flatCases[0].file), dotenv.Parser()); err != nil {
 		log.Fatalf("error loading config file: %v", err)
 	}
 }
 
 func BenchmarkLoadFile(b *testing.B) {
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 
 	// Don't use TOML here because it distorts memory benchmarks due to high memory use
 	providers := []*file.File{file.Provider(mockJSON), file.Provider(mockYAML)}
-	parsers := []koanf.Parser{json.Parser(), yaml.Parser()}
+	parsers := []ophio.Parser{json.Parser(), yaml.Parser()}
 
 	b.ResetTimer()
 	for n := 0; n < b.N; n++ {
@@ -286,14 +286,14 @@ func TestLoadFlatFileAllKeys(t *testing.T) {
 	re, _ := regexp.Compile("(.+?)?type \\-> (.*)\n")
 	for _, c := range flatCases {
 		// Check against testKeys.
-		assert.Equal(flatTestKeys, c.koanf.Keys(), fmt.Sprintf("loaded keys mismatch: %v", c.typeName))
+		assert.Equal(flatTestKeys, c.ophio.Keys(), fmt.Sprintf("loaded keys mismatch: %v", c.typeName))
 
 		// Check against keyMap.
-		assert.EqualValues(flatTestKeyMap, c.koanf.KeyMap(), "keymap doesn't match")
+		assert.EqualValues(flatTestKeyMap, c.ophio.KeyMap(), "keymap doesn't match")
 
 		// Replace the "type" fields that varies across different files
 		// to do a complete key -> value map match with testAll.
-		s := strings.TrimSpace(re.ReplaceAllString(c.koanf.Sprint(), ""))
+		s := strings.TrimSpace(re.ReplaceAllString(c.ophio.Sprint(), ""))
 		assert.Equal(flatTestAll, s, fmt.Sprintf("key -> value list mismatch: %v", c.typeName))
 	}
 }
@@ -303,30 +303,30 @@ func TestLoadFileAllKeys(t *testing.T) {
 	re, _ := regexp.Compile("(.+?)?type \\-> (.*)\n")
 	for _, c := range cases {
 		// Check against testKeys.
-		assert.Equal(testKeys, c.koanf.Keys(), fmt.Sprintf("loaded keys mismatch: %v", c.typeName))
+		assert.Equal(testKeys, c.ophio.Keys(), fmt.Sprintf("loaded keys mismatch: %v", c.typeName))
 
 		// Check against keyMap.
-		assert.EqualValues(testKeyMap, c.koanf.KeyMap(), "keymap doesn't match")
+		assert.EqualValues(testKeyMap, c.ophio.KeyMap(), "keymap doesn't match")
 
 		// Replace the "type" fields that varies across different files
 		// to do a complete key -> value map match with testAll.
-		s := strings.TrimSpace(re.ReplaceAllString(c.koanf.Sprint(), ""))
+		s := strings.TrimSpace(re.ReplaceAllString(c.ophio.Sprint(), ""))
 		assert.Equal(testAll, s, fmt.Sprintf("key -> value list mismatch: %v", c.typeName))
 	}
 }
 
 func TestDelim(t *testing.T) {
-	k1 := koanf.New(".")
+	k1 := ophio.New(".")
 	assert.Equal(t, k1.Delim(), ".")
 
-	k2 := koanf.New("/")
+	k2 := ophio.New("/")
 	assert.Equal(t, k2.Delim(), "/")
 }
 
 func TestLoadMergeYamlJson(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 
 	assert.NoError(k.Load(file.Provider(mockYAML), yaml.Parser()),
@@ -352,7 +352,7 @@ func TestLoadMergeYamlJson(t *testing.T) {
 func TestLoadMergeJsonYaml(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 
 	assert.NoError(k.Load(file.Provider(mockJSON), yaml.Parser()),
@@ -378,8 +378,8 @@ func TestLoadMergeJsonYaml(t *testing.T) {
 func TestLoadMerge(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		// Load several types into a fresh Koanf instance.
-		k = koanf.New(delim)
+		// Load several types into a fresh Ophio instance.
+		k = ophio.New(delim)
 	)
 	for _, c := range cases {
 		assert.Nil(k.Load(file.Provider(c.file), c.parser),
@@ -436,7 +436,7 @@ func TestLoadMerge(t *testing.T) {
 func TestFlags(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		def    = koanf.New(delim)
+		def    = ophio.New(delim)
 	)
 	assert.Nil(def.Load(file.Provider(mockJSON), json.Parser()), "error loading file")
 
@@ -455,7 +455,7 @@ func TestFlags(t *testing.T) {
 	// Key that exists in the loaded conf but no Set(). Default value shouldn't be merged.
 	f.String("parent1.name", "flag", "")
 
-	// Initialize the provider with the Koanf instance passed where default values
+	// Initialize the provider with the Ophio instance passed where default values
 	// will merge if the keys are not present in the conf map.
 	{
 		k := def.Copy()
@@ -476,7 +476,7 @@ func TestFlags(t *testing.T) {
 		assert.Equal("FLAG", k.String("parent1.child1.type"), "types don't match")
 	}
 
-	// Test without passing the Koanf instance where default values will not merge.
+	// Test without passing the Ophio instance where default values will not merge.
 	{
 		k := def.Copy()
 		assert.Nil(k.Load(posflag.Provider(f, ".", nil), nil), "error loading posflag")
@@ -559,7 +559,7 @@ func TestFlags(t *testing.T) {
 func TestConfMapValues(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 	assert.Nil(k.Load(file.Provider(mockJSON), json.Parser()), "error loading file")
 	var (
@@ -568,7 +568,7 @@ func TestConfMapValues(t *testing.T) {
 		r1  = k.Cut("parent2").Raw()
 	)
 
-	k = koanf.New(delim)
+	k = ophio.New(delim)
 	assert.Nil(k.Load(file.Provider(mockJSON), json.Parser()), "error loading file")
 	var (
 		c2  = k.All()
@@ -585,7 +585,7 @@ func TestCutCopy(t *testing.T) {
 	// Instance 1.
 	var (
 		assert = assert.New(t)
-		k1     = koanf.New(delim)
+		k1     = ophio.New(delim)
 	)
 	assert.Nil(k1.Load(file.Provider(mockJSON), json.Parser()),
 		"error loading file")
@@ -596,7 +596,7 @@ func TestCutCopy(t *testing.T) {
 	)
 
 	// Instance 2.
-	k2 := koanf.New(delim)
+	k2 := ophio.New(delim)
 	assert.Nil(k2.Load(file.Provider(mockJSON), json.Parser()),
 		"error loading file")
 	var (
@@ -620,11 +620,11 @@ func TestCutCopy(t *testing.T) {
 func TestWithMergeFunc(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 
 	assert.NoError(k.Load(rawbytes.Provider([]byte(`{"foo":"bar"}`)), json.Parser()))
-	assert.NoError(k.Load(rawbytes.Provider([]byte(`{"baz":"bar"}`)), json.Parser(), koanf.WithMergeFunc(func(a, b map[string]any) error {
+	assert.NoError(k.Load(rawbytes.Provider([]byte(`{"baz":"bar"}`)), json.Parser(), ophio.WithMergeFunc(func(a, b map[string]any) error {
 		// No merge
 		return nil
 	})))
@@ -634,20 +634,20 @@ func TestWithMergeFunc(t *testing.T) {
 	}, k.All(), "expects the result of the first load only")
 
 	err := errors.New("stub")
-	assert.ErrorIs(k.Load(rawbytes.Provider([]byte(`{"baz":"bar"}`)), json.Parser(), koanf.WithMergeFunc(func(a, b map[string]any) error {
+	assert.ErrorIs(k.Load(rawbytes.Provider([]byte(`{"baz":"bar"}`)), json.Parser(), ophio.WithMergeFunc(func(a, b map[string]any) error {
 		return err
 	})), err, "expects the error thrown by WithMergeFunc")
 }
 
 func TestWithMergeFuncGetNoDeadlock(t *testing.T) {
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 
 	require.NoError(t, k.Load(rawbytes.Provider([]byte(`{"key":"old"}`)), json.Parser()))
 
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		err := k.Load(rawbytes.Provider([]byte(`{"key":"new"}`)), json.Parser(), koanf.WithMergeFunc(func(src, dest map[string]any) error {
+		err := k.Load(rawbytes.Provider([]byte(`{"key":"new"}`)), json.Parser(), ophio.WithMergeFunc(func(src, dest map[string]any) error {
 			// Calling a typed getter inside the merge func must not deadlock.
 			_ = k.String("key")
 			maps.Copy(dest, src)
@@ -668,7 +668,7 @@ func TestWithMergeFuncGetNoDeadlock(t *testing.T) {
 func TestMerge(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 	assert.Nil(k.Load(file.Provider(mockJSON), json.Parser()),
 		"error loading file")
@@ -681,8 +681,8 @@ func TestMerge(t *testing.T) {
 	assert.NotEqual(cut1.All(), cut2.All(), "different cuts incorrectly match")
 	assert.NotEqual(cut1.Sprint(), cut2.Sprint(), "different cuts incorrectly match")
 
-	// Create an empty Koanf instance.
-	k2 := koanf.New(delim)
+	// Create an empty Ophio instance.
+	k2 := ophio.New(delim)
 
 	// Merge cut1 into it and check if they match.
 	k2.Merge(cut1)
@@ -692,7 +692,7 @@ func TestMerge(t *testing.T) {
 func TestRaw_YamlTypes(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 
 	assert.Nil(k.Load(file.Provider(mockYAML), yaml.Parser()),
@@ -715,7 +715,7 @@ func TestRaw_YamlTypes(t *testing.T) {
 func TestRaw_JsonTypes(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 
 	assert.Nil(k.Load(file.Provider(mockJSON), json.Parser()),
@@ -738,7 +738,7 @@ func TestRaw_JsonTypes(t *testing.T) {
 func TestMergeStrictError(t *testing.T) {
 	assert := assert.New(t)
 
-	ks := koanf.NewWithConf(koanf.Conf{
+	ks := ophio.NewWithConf(ophio.Conf{
 		Delim:       delim,
 		StrictMerge: true,
 	})
@@ -761,12 +761,12 @@ func TestMergeStrictError(t *testing.T) {
 func TestMergeAt(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 	assert.Nil(k.Load(file.Provider(mockYAML), yaml.Parser()),
 		"error loading file")
 
-	// Get expected koanf, and root data
+	// Get expected ophio, and root data
 	var (
 		expected = k.Cut("parent2")
 		rootData = map[string]any{
@@ -776,15 +776,15 @@ func TestMergeAt(t *testing.T) {
 	)
 
 	// Get nested test data to merge at path
-	child2 := koanf.New(delim)
+	child2 := ophio.New(delim)
 	assert.Nil(child2.Load(confmap.Provider(map[string]any{
 		"name":  k.String("parent2.child2.name"),
 		"empty": k.Get("parent2.child2.empty"),
 	}, delim), nil))
 	grandChild := k.Cut("parent2.child2.grandchild2")
 
-	// Create test koanf
-	ordered := koanf.New(delim)
+	// Create test ophio
+	ordered := ophio.New(delim)
 	assert.Nil(ordered.Load(confmap.Provider(rootData, delim), nil))
 
 	// Merge at path in order, first child2, then child2.grandchild2
@@ -792,8 +792,8 @@ func TestMergeAt(t *testing.T) {
 	ordered.MergeAt(grandChild, "child2.grandchild2")
 	assert.Equal(expected.Get(""), ordered.Get(""), "conf map mismatch")
 
-	// Create test koanf
-	reversed := koanf.New(delim)
+	// Create test ophio
+	reversed := ophio.New(delim)
 	assert.Nil(reversed.Load(confmap.Provider(rootData, delim), nil))
 
 	// Merge at path in reverse order, first child2.grandchild2, then child2
@@ -805,7 +805,7 @@ func TestMergeAt(t *testing.T) {
 func TestSet(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 	assert.Nil(k.Load(file.Provider(mockYAML), yaml.Parser()),
 		"error loading file")
@@ -837,7 +837,7 @@ func TestMarshal(t *testing.T) {
 		}
 
 		// Load config.
-		k := koanf.New(delim)
+		k := ophio.New(delim)
 		assert.NoError(k.Load(file.Provider(c.file), c.parser),
 			fmt.Sprintf("error loading: %v", c.file))
 
@@ -845,15 +845,15 @@ func TestMarshal(t *testing.T) {
 		b, err := k.Marshal(c.parser)
 		assert.NoError(err, "error marshalling")
 
-		// Reload raw serialize bytes into a new koanf instance.
-		k = koanf.New(delim)
+		// Reload raw serialize bytes into a new ophio instance.
+		k = ophio.New(delim)
 		assert.NoError(k.Load(rawbytes.Provider(b), c.parser),
 			fmt.Sprintf("error loading: %v", c.file))
 
 		// Check if values are intact.
-		assert.Equal(float64(1234), c.koanf.MustFloat64("parent1.id"))
-		assert.Equal([]string{"red", "blue", "orange"}, c.koanf.MustStrings("orphan"))
-		assert.Equal([]int64{1, 2, 3}, c.koanf.MustInt64s("parent1.child1.grandchild1.ids"))
+		assert.Equal(float64(1234), c.ophio.MustFloat64("parent1.id"))
+		assert.Equal([]string{"red", "blue", "orange"}, c.ophio.MustStrings("orphan"))
+		assert.Equal([]int64{1, 2, 3}, c.ophio.MustInt64s("parent1.child1.grandchild1.ids"))
 	}
 }
 
@@ -881,9 +881,9 @@ func TestGetExists(t *testing.T) {
 		{"parent2.child2.grandchild2.on", true},
 	}
 	for _, c := range exCases {
-		assert.Equal(c.exists, cases[0].koanf.Exists(c.path),
+		assert.Equal(c.exists, cases[0].ophio.Exists(c.path),
 			fmt.Sprintf("path resolution failed: %s", c.path))
-		assert.Equal(c.exists, cases[0].koanf.Get(c.path) != nil,
+		assert.Equal(c.exists, cases[0].ophio.Get(c.path) != nil,
 			fmt.Sprintf("path resolution failed: %s", c.path))
 	}
 }
@@ -901,7 +901,7 @@ func TestSlices(t *testing.T) {
 		"another": "123"
 	}`), &mp)
 	assert.NoError(err, "error marshalling test payload")
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 	assert.NoError(k.Load(confmap.Provider(mp, "."), nil))
 
 	assert.Empty(k.Slices("x"))
@@ -924,7 +924,7 @@ func TestSlicesNativeMapSlice(t *testing.T) {
 	// A natively-typed []map[string]any (as produced by the confmap and
 	// structs providers, and named in Slices' own doc) must be handled too,
 	// not just a []any of maps decoded by a parser. It was silently dropped.
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 	require.NoError(t, k.Load(confmap.Provider(map[string]any{
 		"servers": []map[string]any{
 			{"host": "a", "port": 1},
@@ -959,7 +959,7 @@ func TestSlicesEdgeCases(t *testing.T) {
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			k := koanf.New(delim)
+			k := ophio.New(delim)
 			require.NoError(t, k.Load(confmap.Provider(map[string]any{"servers": tt.value}, ""), nil))
 
 			slices := k.Slices("servers")
@@ -986,7 +986,7 @@ func TestSlicesCopyIsolation(t *testing.T) {
 				value = []map[string]any{mp, mp}
 			}
 
-			k := koanf.New("/")
+			k := ophio.New("/")
 			require.NoError(t, k.Load(confmap.Provider(map[string]any{"servers": value}, ""), nil))
 			before := k.Get("servers")
 			slices := k.Slices("servers")
@@ -1005,54 +1005,54 @@ func TestSlicesCopyIsolation(t *testing.T) {
 func TestGetTypes(t *testing.T) {
 	assert := assert.New(t)
 	for _, c := range cases {
-		assert.Equal(nil, c.koanf.Get("xxx"))
-		assert.Equal(make(map[string]any), c.koanf.Get("empty"))
+		assert.Equal(nil, c.ophio.Get("xxx"))
+		assert.Equal(make(map[string]any), c.ophio.Get("empty"))
 
 		// String and bytes.
-		assert.Equal([]byte{}, c.koanf.Bytes("xxxx"))
-		assert.Equal([]byte("parent1"), c.koanf.Bytes("parent1.name"))
+		assert.Equal([]byte{}, c.ophio.Bytes("xxxx"))
+		assert.Equal([]byte("parent1"), c.ophio.Bytes("parent1.name"))
 
-		assert.Equal("", c.koanf.String("xxxx"))
-		assert.Equal("parent1", c.koanf.String("parent1.name"))
+		assert.Equal("", c.ophio.String("xxxx"))
+		assert.Equal("parent1", c.ophio.String("parent1.name"))
 
-		assert.Equal([]string{}, c.koanf.Strings("xxxx"))
-		assert.Equal([]string{"red", "blue", "orange"}, c.koanf.Strings("orphan"))
+		assert.Equal([]string{}, c.ophio.Strings("xxxx"))
+		assert.Equal([]string{"red", "blue", "orange"}, c.ophio.Strings("orphan"))
 
-		assert.Equal(map[string]string{"key1": "val1", "key2": "val2", "key3": "val3"}, c.koanf.StringMap("parent1.strmap"))
-		assert.Equal(map[string][]string{"key1": {"val1", "val2", "val3"}, "key2": {"val4", "val5"}}, c.koanf.StringsMap("parent1.strsmap"))
-		assert.Equal(map[string]string{}, c.koanf.StringMap("xxxx"))
-		assert.Equal(map[string]string{}, c.koanf.StringMap("parent1.intmap"))
+		assert.Equal(map[string]string{"key1": "val1", "key2": "val2", "key3": "val3"}, c.ophio.StringMap("parent1.strmap"))
+		assert.Equal(map[string][]string{"key1": {"val1", "val2", "val3"}, "key2": {"val4", "val5"}}, c.ophio.StringsMap("parent1.strsmap"))
+		assert.Equal(map[string]string{}, c.ophio.StringMap("xxxx"))
+		assert.Equal(map[string]string{}, c.ophio.StringMap("parent1.intmap"))
 
 		// Bools.
-		assert.Equal(false, c.koanf.Bool("xxxx"))
-		assert.Equal(false, c.koanf.Bool("type"))
-		assert.Equal(true, c.koanf.Bool("parent1.child1.grandchild1.on"))
-		assert.Equal(true, c.koanf.Bool("strbool"))
+		assert.Equal(false, c.ophio.Bool("xxxx"))
+		assert.Equal(false, c.ophio.Bool("type"))
+		assert.Equal(true, c.ophio.Bool("parent1.child1.grandchild1.on"))
+		assert.Equal(true, c.ophio.Bool("strbool"))
 
-		assert.Equal([]bool{}, c.koanf.Bools("xxxx"))
-		assert.Equal([]bool{true, false, true}, c.koanf.Bools("bools"))
-		assert.Equal([]bool{true, false, true}, c.koanf.Bools("intbools"))
-		assert.Equal([]bool{true, true, false}, c.koanf.Bools("strbools"))
+		assert.Equal([]bool{}, c.ophio.Bools("xxxx"))
+		assert.Equal([]bool{true, false, true}, c.ophio.Bools("bools"))
+		assert.Equal([]bool{true, false, true}, c.ophio.Bools("intbools"))
+		assert.Equal([]bool{true, true, false}, c.ophio.Bools("strbools"))
 
-		assert.Equal(map[string]bool{"ok1": true, "ok2": true, "notok3": false}, c.koanf.BoolMap("parent1.boolmap"))
-		assert.Equal(map[string]bool{"key1": true, "key2": true, "key3": true}, c.koanf.BoolMap("parent1.intmap"))
-		assert.Equal(map[string]bool{}, c.koanf.BoolMap("xxxx"))
+		assert.Equal(map[string]bool{"ok1": true, "ok2": true, "notok3": false}, c.ophio.BoolMap("parent1.boolmap"))
+		assert.Equal(map[string]bool{"key1": true, "key2": true, "key3": true}, c.ophio.BoolMap("parent1.intmap"))
+		assert.Equal(map[string]bool{}, c.ophio.BoolMap("xxxx"))
 
 		// Others.
-		assert.Equal(time.Duration(1234), c.koanf.Duration("parent1.id"))
-		assert.Equal(time.Duration(0), c.koanf.Duration("xxxx"))
-		assert.Equal(time.Second*3, c.koanf.Duration("duration"))
+		assert.Equal(time.Duration(1234), c.ophio.Duration("parent1.id"))
+		assert.Equal(time.Duration(0), c.ophio.Duration("xxxx"))
+		assert.Equal(time.Second*3, c.ophio.Duration("duration"))
 
-		assert.Equal(time.Time{}, c.koanf.Time("xxxx", "2006-01-02"))
-		assert.Equal(time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC), c.koanf.Time("time", "2006-01-02"))
+		assert.Equal(time.Time{}, c.ophio.Time("xxxx", "2006-01-02"))
+		assert.Equal(time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC), c.ophio.Time("time", "2006-01-02"))
 
-		assert.Equal([]string{}, c.koanf.MapKeys("xxxx"), "map keys mismatch")
+		assert.Equal([]string{}, c.ophio.MapKeys("xxxx"), "map keys mismatch")
 		assert.Equal([]string{"bools", "duration", "empty", "intbools", "negative_int", "orphan", "parent1", "parent2", "strbool", "strbools", "time", "type"},
-			c.koanf.MapKeys(""), "map keys mismatch")
-		assert.Equal([]string{"key1", "key2", "key3"}, c.koanf.MapKeys("parent1.strmap"), "map keys mismatch")
+			c.ophio.MapKeys(""), "map keys mismatch")
+		assert.Equal([]string{"key1", "key2", "key3"}, c.ophio.MapKeys("parent1.strmap"), "map keys mismatch")
 
 		// Attempt to parse int=1234 as a Unix timestamp.
-		assert.Equal(time.Date(1970, 1, 1, 0, 20, 34, 0, time.UTC), c.koanf.Time("parent1.id", "").UTC())
+		assert.Equal(time.Date(1970, 1, 1, 0, 20, 34, 0, time.UTC), c.ophio.Time("parent1.id", "").UTC())
 	}
 }
 
@@ -1061,7 +1061,7 @@ func TestTimeUnixEpoch(t *testing.T) {
 		"int": 0, "int64": int64(0), "float64": float64(0), "string": "0",
 	} {
 		t.Run(name, func(t *testing.T) {
-			k := koanf.New(delim)
+			k := ophio.New(delim)
 			require.NoError(t, k.Load(confmap.Provider(map[string]any{"timestamp": value}, delim), nil))
 
 			want := time.Unix(0, 0)
@@ -1077,63 +1077,63 @@ func TestMustGetTypes(t *testing.T) {
 	assert := assert.New(t)
 	for _, c := range cases {
 		// String and bytes.
-		assert.Panics(func() { c.koanf.MustBytes("xxxx") })
-		assert.Equal([]byte("parent1"), c.koanf.MustBytes("parent1.name"))
+		assert.Panics(func() { c.ophio.MustBytes("xxxx") })
+		assert.Equal([]byte("parent1"), c.ophio.MustBytes("parent1.name"))
 
-		assert.Panics(func() { c.koanf.MustString("xxxx") })
-		assert.Equal("parent1", c.koanf.MustString("parent1.name"))
+		assert.Panics(func() { c.ophio.MustString("xxxx") })
+		assert.Equal("parent1", c.ophio.MustString("parent1.name"))
 
-		assert.Panics(func() { c.koanf.MustStrings("xxxx") })
-		assert.Equal([]string{"red", "blue", "orange"}, c.koanf.MustStrings("orphan"))
+		assert.Panics(func() { c.ophio.MustStrings("xxxx") })
+		assert.Equal([]string{"red", "blue", "orange"}, c.ophio.MustStrings("orphan"))
 
-		assert.Panics(func() { c.koanf.MustStringMap("xxxx") })
-		assert.Panics(func() { c.koanf.MustStringMap("parent1.intmap") })
-		assert.Equal(map[string]string{"key1": "val1", "key2": "val2", "key3": "val3"}, c.koanf.MustStringMap("parent1.strmap"))
-		assert.Equal(map[string][]string{"key1": {"val1", "val2", "val3"}, "key2": {"val4", "val5"}}, c.koanf.MustStringsMap("parent1.strsmap"))
+		assert.Panics(func() { c.ophio.MustStringMap("xxxx") })
+		assert.Panics(func() { c.ophio.MustStringMap("parent1.intmap") })
+		assert.Equal(map[string]string{"key1": "val1", "key2": "val2", "key3": "val3"}, c.ophio.MustStringMap("parent1.strmap"))
+		assert.Equal(map[string][]string{"key1": {"val1", "val2", "val3"}, "key2": {"val4", "val5"}}, c.ophio.MustStringsMap("parent1.strsmap"))
 
 		// // Bools.
-		assert.Panics(func() { c.koanf.MustBools("xxxx") })
-		assert.Equal([]bool{true, false, true}, c.koanf.MustBools("bools"))
-		assert.Equal([]bool{true, false, true}, c.koanf.MustBools("intbools"))
-		assert.Equal([]bool{true, true, false}, c.koanf.MustBools("strbools"))
+		assert.Panics(func() { c.ophio.MustBools("xxxx") })
+		assert.Equal([]bool{true, false, true}, c.ophio.MustBools("bools"))
+		assert.Equal([]bool{true, false, true}, c.ophio.MustBools("intbools"))
+		assert.Equal([]bool{true, true, false}, c.ophio.MustBools("strbools"))
 
-		assert.Panics(func() { c.koanf.MustBoolMap("xxxx") })
-		assert.Equal(map[string]bool{"ok1": true, "ok2": true, "notok3": false}, c.koanf.MustBoolMap("parent1.boolmap"))
-		assert.Equal(map[string]bool{"key1": true, "key2": true, "key3": true}, c.koanf.MustBoolMap("parent1.intmap"))
+		assert.Panics(func() { c.ophio.MustBoolMap("xxxx") })
+		assert.Equal(map[string]bool{"ok1": true, "ok2": true, "notok3": false}, c.ophio.MustBoolMap("parent1.boolmap"))
+		assert.Equal(map[string]bool{"key1": true, "key2": true, "key3": true}, c.ophio.MustBoolMap("parent1.intmap"))
 
 		// Others.
-		assert.Panics(func() { c.koanf.MustDuration("xxxx") })
-		assert.Equal(time.Duration(1234), c.koanf.MustDuration("parent1.id"))
-		assert.Equal(time.Second*3, c.koanf.MustDuration("duration"))
-		assert.Equal(time.Duration(-1234), c.koanf.MustDuration("negative_int"))
+		assert.Panics(func() { c.ophio.MustDuration("xxxx") })
+		assert.Equal(time.Duration(1234), c.ophio.MustDuration("parent1.id"))
+		assert.Equal(time.Second*3, c.ophio.MustDuration("duration"))
+		assert.Equal(time.Duration(-1234), c.ophio.MustDuration("negative_int"))
 
-		assert.Panics(func() { c.koanf.MustTime("xxxx", "2006-01-02") })
-		assert.Equal(time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC), c.koanf.MustTime("time", "2006-01-02"))
+		assert.Panics(func() { c.ophio.MustTime("xxxx", "2006-01-02") })
+		assert.Equal(time.Date(2019, 1, 1, 0, 0, 0, 0, time.UTC), c.ophio.MustTime("time", "2006-01-02"))
 
 		// // Attempt to parse int=1234 as a Unix timestamp.
-		assert.Panics(func() { c.koanf.MustTime("time", "2006") })
-		assert.Equal(time.Date(1970, 1, 1, 0, 20, 34, 0, time.UTC), c.koanf.MustTime("parent1.id", "").UTC())
+		assert.Panics(func() { c.ophio.MustTime("time", "2006") })
+		assert.Equal(time.Date(1970, 1, 1, 0, 20, 34, 0, time.UTC), c.ophio.MustTime("parent1.id", "").UTC())
 	}
 }
 
 func TestDelete(t *testing.T) {
 	assert := assert.New(t)
 	for _, c := range cases {
-		c.koanf.Delete("parent2.child2.grandchild2")
-		assert.Equal(false, c.koanf.Exists("parent2.child2.grandchild2.on"))
-		assert.Equal(false, c.koanf.Exists("parent2.child2.grandchild2.ids.5"))
-		assert.Equal(true, c.koanf.Exists("parent2.child2.name"))
+		c.ophio.Delete("parent2.child2.grandchild2")
+		assert.Equal(false, c.ophio.Exists("parent2.child2.grandchild2.on"))
+		assert.Equal(false, c.ophio.Exists("parent2.child2.grandchild2.ids.5"))
+		assert.Equal(true, c.ophio.Exists("parent2.child2.name"))
 
-		c.koanf.Delete("")
-		assert.Equal(false, c.koanf.Exists("duration"))
-		assert.Equal(false, c.koanf.Exists("empty"))
+		c.ophio.Delete("")
+		assert.Equal(false, c.ophio.Exists("duration"))
+		assert.Equal(false, c.ophio.Exists("empty"))
 	}
 }
 
 func TestGetStringsMap(t *testing.T) {
 	assert := assert.New(t)
 
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 
 	k.Load(confmap.Provider(map[string]any{
 		"str": map[string]string{
@@ -1173,7 +1173,7 @@ func TestGetStringsMapEmptySlices(t *testing.T) {
 		{"interface_map", map[string]any{"empty": []any{}, "nil": []any(nil)}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			k := koanf.New(delim)
+			k := ophio.New(delim)
 			require.NoError(t, k.Set("lists", tt.value))
 			want := map[string][]string{"empty": nil, "nil": nil}
 			require.Equal(t, want, k.StringsMap("lists"))
@@ -1182,13 +1182,13 @@ func TestGetStringsMapEmptySlices(t *testing.T) {
 	}
 
 	t.Run("json", func(t *testing.T) {
-		k := koanf.New(delim)
+		k := ophio.New(delim)
 		require.NoError(t, k.Load(rawbytes.Provider([]byte(`{"lists":{"empty":[],"populated":["value"]}}`)), json.Parser()))
 		require.Equal(t, map[string][]string{"empty": nil, "populated": {"value"}}, k.StringsMap("lists"))
 	})
 
 	t.Run("invalid_element", func(t *testing.T) {
-		k := koanf.New(delim)
+		k := ophio.New(delim)
 		require.NoError(t, k.Set("lists", map[string][]any{"empty": {}, "invalid": {42}}))
 		require.Empty(t, k.StringsMap("lists"))
 		require.Panics(t, func() { k.MustStringsMap("lists") })
@@ -1198,7 +1198,7 @@ func TestGetStringsMapEmptySlices(t *testing.T) {
 func TestBoolsNativeSlice(t *testing.T) {
 	assert := assert.New(t)
 
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 	assert.NoError(k.Load(confmap.Provider(map[string]any{
 		"bools": []bool{true, false, true},
 	}, "."), nil))
@@ -1210,13 +1210,13 @@ func TestBoolMapNativeMap(t *testing.T) {
 	for _, tt := range []struct {
 		name  string
 		value any
-		get   func(*koanf.Koanf, string) any
+		get   func(*ophio.Ophio, string) any
 	}{
-		{"bool", map[string]bool{"a": true, "b": false}, func(k *koanf.Koanf, path string) any { return k.BoolMap(path) }},
-		{"nil_bool", map[string]bool(nil), func(k *koanf.Koanf, path string) any { return k.BoolMap(path) }},
+		{"bool", map[string]bool{"a": true, "b": false}, func(k *ophio.Ophio, path string) any { return k.BoolMap(path) }},
+		{"nil_bool", map[string]bool(nil), func(k *ophio.Ophio, path string) any { return k.BoolMap(path) }},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			k := koanf.New(delim)
+			k := ophio.New(delim)
 			require.NoError(t, k.Load(confmap.Provider(map[string]any{"value": tt.value}, ""), nil))
 			got := tt.get(k, "value")
 			require.NotNil(t, got)
@@ -1236,7 +1236,7 @@ func TestBoolMapNativeMap(t *testing.T) {
 func TestMapKeysNativeMap(t *testing.T) {
 	assert := assert.New(t)
 
-	k := koanf.New(delim)
+	k := ophio.New(delim)
 	assert.NoError(k.Load(confmap.Provider(map[string]any{
 		"ints": map[string]int64{"a": 1, "b": 2},
 	}, "."), nil))
@@ -1252,7 +1252,7 @@ func TestConcurrentLoadRaceCondition(t *testing.T) {
 		t.Skip("skipping race condition test in short mode")
 	}
 
-	k := koanf.New(".")
+	k := ophio.New(".")
 
 	// Number of concurrent goroutines
 	numGoroutines := 10
@@ -1314,7 +1314,7 @@ func TestConcurrentReadWriteMix(t *testing.T) {
 		t.Skip("skipping race condition test in short mode")
 	}
 
-	k := koanf.New(".")
+	k := ophio.New(".")
 
 	// Initialize with some data
 	k.Load(confmap.Provider(map[string]any{
@@ -1389,7 +1389,7 @@ func TestConcurrentEdgeCases(t *testing.T) {
 		t.Skip("skipping race condition test in short mode")
 	}
 
-	k := koanf.New(".")
+	k := ophio.New(".")
 	k.Load(confmap.Provider(map[string]any{
 		"parent": map[string]any{
 			"child": "value",
@@ -1476,7 +1476,7 @@ func TestNoDeadlock(t *testing.T) {
 		t.Skip("skipping deadlock test in short mode")
 	}
 
-	k := koanf.New(".")
+	k := ophio.New(".")
 	k.Load(confmap.Provider(map[string]any{
 		"parent": map[string]any{
 			"child": "value",
@@ -1552,7 +1552,7 @@ func TestNoDeadlock(t *testing.T) {
 					k.Load(confmap.Provider(newData, "."), nil)
 
 					// Merge operations
-					other := koanf.New(".")
+					other := ophio.New(".")
 					other.Set("merge_key", writeCount)
 					k.Merge(other)
 
@@ -1587,7 +1587,7 @@ func TestNoDeadlock(t *testing.T) {
 // TestGetNilPointer tests Get()'ing nil pointers.
 func TestGetNilPointer(t *testing.T) {
 	assert := assert.New(t)
-	k := koanf.New(".")
+	k := ophio.New(".")
 
 	type test struct {
 		Name string
@@ -1616,8 +1616,8 @@ func TestGetNilPointer(t *testing.T) {
 func TestCutCopySlicesRetainConf(t *testing.T) {
 	// Cut/Copy/Slices rebuild the instance, and used to carry only the delim,
 	// silently dropping StrictMerge and anything else in Conf.
-	newStrict := func() *koanf.Koanf {
-		k := koanf.NewWithConf(koanf.Conf{Delim: ".", StrictMerge: true})
+	newStrict := func() *ophio.Ophio {
+		k := ophio.NewWithConf(ophio.Conf{Delim: ".", StrictMerge: true})
 		require.NoError(t, k.Load(confmap.Provider(map[string]any{
 			"a":         "str",
 			"list":      []any{map[string]any{"a": "str"}},

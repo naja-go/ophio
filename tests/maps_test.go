@@ -1,10 +1,10 @@
-package koanf_test
+package ophio_test
 
 import (
 	"encoding/json"
 	"testing"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 	"github.com/stretchr/testify/assert"
 )
 

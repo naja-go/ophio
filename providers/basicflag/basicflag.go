@@ -1,4 +1,4 @@
-// Package basicflag implements a koanf.Provider that reads commandline
+// Package basicflag implements a ophio.Provider that reads commandline
 // parameters as conf maps using the Go's flag package.
 package basicflag
 
@@ -6,17 +6,17 @@ import (
 	"errors"
 	"flag"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 )
 
 // Opt represents optional options (yup) passed to the provider.
 type Opt struct {
-	KeyMap KoanfIntf
+	KeyMap OphioIntf
 }
 
-// KoanfIntf is an interface that represents a small subset of methods
-// used by this package from Koanf{}.
-type KoanfIntf interface {
+// OphioIntf is an interface that represents a small subset of methods
+// used by this package from Ophio{}.
+type OphioIntf interface {
 	Exists(string) bool
 }
 
@@ -34,7 +34,7 @@ type Pflag struct {
 // delim "." will convert the key `parent.child.key: 1`
 // to `{parent: {child: {key: 1}}}`.
 //
-// It takes an optional (but recommended) Opt{} argument containing a Koanf instance.
+// It takes an optional (but recommended) Opt{} argument containing an Ophio instance.
 // It checks if the defined flags have been set by other providers (e.g., a config file).
 // If not, default flag values are merged. If they exist, flag values are merged only if
 // explicitly set in the command line. The function is variadic to maintain backward compatibility.
@@ -57,7 +57,7 @@ func Provider(f *flag.FlagSet, delim string, opt ...*Opt) *Pflag {
 // to modify both. This is useful for cases where you may want to return
 // other types like a string slice instead of just a string.
 //
-// It takes an optional Opt{} (but recommended) argument with a Koanf instance (opt.KeyMap) to see if
+// It takes an optional Opt{} (but recommended) argument with an Ophio instance (opt.KeyMap) to see if
 // the flags defined have been set from other providers, for instance,
 // a config file. If they are not, then the default values of the flags
 // are merged. If they do exist, the flag values are not merged but only
@@ -65,16 +65,16 @@ func Provider(f *flag.FlagSet, delim string, opt ...*Opt) *Pflag {
 // It is a variadic function as a hack to ensure backwards compatibility with the
 // function definition.
 // See https://github.com/knadh/koanf/issues/255
-func ProviderWithValue(f *flag.FlagSet, delim string, cb func(key string, value string) (string, any), ko ...KoanfIntf) *Pflag {
+func ProviderWithValue(f *flag.FlagSet, delim string, cb func(key string, value string) (string, any), op ...OphioIntf) *Pflag {
 	pf := &Pflag{
 		flagset: f,
 		delim:   delim,
 		cb:      cb,
 	}
 
-	if len(ko) > 0 {
+	if len(op) > 0 {
 		pf.opt = &Opt{
-			KeyMap: ko[0],
+			KeyMap: op[0],
 		}
 	}
 	return pf
@@ -84,7 +84,7 @@ func ProviderWithValue(f *flag.FlagSet, delim string, cb func(key string, value 
 func (p *Pflag) Read() (map[string]any, error) {
 	var changed map[string]struct{}
 
-	// Prepare a map of flags that have been explicitly set by the user as aa KeyMap instance of Koanf
+	// Prepare a map of flags that have been explicitly set by the user as aa KeyMap instance of Ophio
 	// has been provided.
 	if p.opt != nil && p.opt.KeyMap != nil {
 		changed = map[string]struct{}{}
@@ -134,7 +134,7 @@ func (p *Pflag) Read() (map[string]any, error) {
 	return maps.Unflatten(mp, p.delim), nil
 }
 
-// ReadBytes is not supported by the basicflag koanf.
+// ReadBytes is not supported by the basicflag ophio.
 func (p *Pflag) ReadBytes() ([]byte, error) {
 	return nil, errors.New("basicflag provider does not support this method")
 }

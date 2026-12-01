@@ -1,11 +1,11 @@
-module github.com/knadh/koanf/providers/gcpsecretmanager
+module github.com/naja-go/ophio/providers/gcpsecretmanager
 
 go 1.26.0
 
 require (
 	cloud.google.com/go/secretmanager v1.21.0
-	github.com/knadh/koanf/maps v0.1.3
-	github.com/knadh/koanf/v2 v2.4.1
+	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
 	github.com/stretchr/testify v1.12.1
 	google.golang.org/api v0.287.1
 	google.golang.org/grpc v1.83.2
@@ -46,3 +46,7 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260630182238-925bb5da69e7 // indirect
 	google.golang.org/protobuf v1.36.11 // indirect
 )
+
+replace github.com/naja-go/ophio/maps => ../../maps
+
+replace github.com/naja-go/ophio => ../..

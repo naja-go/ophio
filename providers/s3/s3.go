@@ -1,5 +1,5 @@
-// Package s3 implements a koanf.Provider that takes a []byte slice
-// and provides it to koanf to be parsed by a koanf.Parser.
+// Package s3 implements a ophio.Provider that takes a []byte slice
+// and provides it to ophio to be parsed by a ophio.Parser.
 package s3
 
 import (

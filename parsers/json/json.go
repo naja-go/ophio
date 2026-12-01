@@ -1,4 +1,4 @@
-// Package json implements a koanf.Parser that parses JSON bytes as conf maps.
+// Package json implements a ophio.Parser that parses JSON bytes as conf maps.
 package json
 
 import (

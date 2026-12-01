@@ -1,4 +1,4 @@
-package koanf_test
+package ophio_test
 
 import (
 	"fmt"
@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/parsers/yaml"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/parsers/yaml"
+	"github.com/naja-go/ophio/providers/file"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -21,12 +21,12 @@ import (
 func TestWatchFile(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 
 	// Create a tmp config file.
 	tmpDir := t.TempDir()
-	tmpFile := filepath.Join(tmpDir, "koanf_mock")
+	tmpFile := filepath.Join(tmpDir, "ophio_mock")
 	err := os.WriteFile(tmpFile, []byte(`{"parent": {"name": "name1"}}`), 0600)
 	require.NoError(t, err, "error creating temp config file: %v", err)
 
@@ -51,7 +51,7 @@ func TestWatchFile(t *testing.T) {
 
 	// Replace the file atomically so fsnotify cannot report a write while the
 	// watched file is truncated but not fully rewritten yet.
-	tmpWriteFile := filepath.Join(tmpDir, "koanf_mock.next")
+	tmpWriteFile := filepath.Join(tmpDir, "ophio_mock.next")
 	require.NoError(t, os.WriteFile(tmpWriteFile, []byte(`{"parent": {"name": "name2"}}`), 0600))
 	require.NoError(t, os.Rename(tmpWriteFile, tmpFile))
 
@@ -65,7 +65,7 @@ func TestWatchFile(t *testing.T) {
 }
 
 func TestWatchMissingFile(t *testing.T) {
-	tmpFile := filepath.Join(t.TempDir(), "koanf_mock")
+	tmpFile := filepath.Join(t.TempDir(), "ophio_mock")
 	f := file.Provider(tmpFile)
 
 	// Watching a file that doesn't exist yet should fail.
@@ -137,13 +137,13 @@ func TestWatchFileImmediateRestart(t *testing.T) {
 func TestWatchFileSymlink(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
-	tmpDir, _ := os.MkdirTemp("", "koanf_*") // TODO: replace with t.TempDir() as of go v1.15
+	tmpDir, _ := os.MkdirTemp("", "ophio_*") // TODO: replace with t.TempDir() as of go v1.15
 
 	// Create a symlink.
-	symPath := filepath.Join(tmpDir, "koanf_test_symlink")
-	symPath2 := filepath.Join(tmpDir, "koanf_test_symlink2")
+	symPath := filepath.Join(tmpDir, "ophio_test_symlink")
+	symPath2 := filepath.Join(tmpDir, "ophio_test_symlink2")
 
 	wd, err := os.Getwd()
 	assert.NoError(err, "error getting working dir")
@@ -196,7 +196,7 @@ func TestWatchFileSymlink(t *testing.T) {
 func TestWatchFileDirectorySymlink(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 	tmpDir := t.TempDir()
 
@@ -228,8 +228,8 @@ func TestWatchFileDirectorySymlink(t *testing.T) {
 	assert.NoError(err, "error writing YAML file to base dir 2")
 
 	// Create a symlink.
-	symDir := filepath.Join(tmpDir, "koanf_test_symlink")
-	symDir2 := filepath.Join(tmpDir, "koanf_test_symlink2")
+	symDir := filepath.Join(tmpDir, "ophio_test_symlink")
+	symDir2 := filepath.Join(tmpDir, "ophio_test_symlink2")
 	symPath := filepath.Join(tmpDir, "config")
 
 	// Create a symlink to the JSON file which will be swapped out later.
@@ -279,12 +279,12 @@ func TestWatchFileDirectorySymlink(t *testing.T) {
 func TestUnwatchFile(t *testing.T) {
 	var (
 		assert = assert.New(t)
-		k      = koanf.New(delim)
+		k      = ophio.New(delim)
 	)
 
 	// Create a tmp config file.
 	tmpDir := t.TempDir()
-	tmpFile := filepath.Join(tmpDir, "koanf_mock")
+	tmpFile := filepath.Join(tmpDir, "ophio_mock")
 	require.NoError(t, os.WriteFile(tmpFile, []byte(`{"parent": {"name": "name1"}}`), 0600))
 
 	// Load the new config file.
@@ -350,7 +350,7 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 	}
 
 	// Create temp config file
-	tmpDir, err := os.MkdirTemp("", "koanf_race_*")
+	tmpDir, err := os.MkdirTemp("", "ophio_race_*")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -365,14 +365,14 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 	// Initial config
 	writeConfig("initial")
 
-	k := koanf.New(".")
+	k := ophio.New(".")
 	provider := file.Provider(tmpFile)
 	err = k.Load(provider, yaml.Parser())
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	// Setup file watcher that reloads the SAME koanf instance
+	// Setup file watcher that reloads the SAME ophio instance
 	// This tests our internal thread safety, not user pattern issues
 	var reloadCount int64
 	provider.Watch(func(event any, err error) {
@@ -381,7 +381,7 @@ func TestFileWatcherRaceCondition(t *testing.T) {
 			return
 		}
 
-		// Reload into the same koanf instance - this tests our thread safety
+		// Reload into the same ophio instance - this tests our thread safety
 		err = k.Load(provider, yaml.Parser())
 		if err != nil {
 			t.Logf("reload error: %v", err)

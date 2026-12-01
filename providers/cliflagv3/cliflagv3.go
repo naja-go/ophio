@@ -1,4 +1,4 @@
-// Package cliflagv3 implements a koanf.Provider that reads commandline
+// Package cliflagv3 implements a ophio.Provider that reads commandline
 // parameters as conf maps using urfave/cli/v3 flag.
 package cliflagv3
 
@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/knadh/koanf/maps"
+	"github.com/naja-go/ophio/maps"
 	"github.com/urfave/cli/v3"
 )
 
@@ -18,21 +18,21 @@ type CliFlag struct {
 	config *Config
 }
 
-// KoanfIntf is an interface that represents a small subset of methods
-// used by this package from Koanf{}.
-// When using this in ProviderWithConfig, a live instance of Koanf{} should be passed.
-type KoanfIntf interface {
+// OphioIntf is an interface that represents a small subset of methods
+// used by this package from Ophio{}.
+// When using this in ProviderWithConfig, a live instance of Ophio{} should be passed.
+type OphioIntf interface {
 	Exists(string) bool
 }
 
 type Config struct {
 	Defaults []string
 
-	// KeyMap is an optional live Koanf instance used to check whether keys already
+	// KeyMap is an optional live Ophio instance used to check whether keys already
 	// exist from a previously loaded provider (e.g. a config file). When set,
 	// unset flag defaults are merged only if the key does not already exist in the given instance,
 	// preventing flag defaults from being overwritten by sources with lower precedence.
-	KeyMap KoanfIntf
+	KeyMap OphioIntf
 }
 
 // Provider returns a commandline flags provider that returns

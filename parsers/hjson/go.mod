@@ -1,4 +1,4 @@
-module github.com/knadh/koanf/parsers/hjson
+module github.com/naja-go/ophio/parsers/hjson
 
 go 1.23.0
 

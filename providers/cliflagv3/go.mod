@@ -1,10 +1,10 @@
-module github.com/knadh/koanf/providers/cliflagv3
+module github.com/naja-go/ophio/providers/cliflagv3
 
 go 1.23.0
 
 require (
-	github.com/knadh/koanf/maps v0.1.2
-	github.com/knadh/koanf/v2 v2.1.2
+	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
 	github.com/stretchr/testify v1.10.0
 	github.com/urfave/cli/v3 v3.3.3
 )
@@ -17,3 +17,7 @@ require (
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
+
+replace github.com/naja-go/ophio/maps => ../../maps
+
+replace github.com/naja-go/ophio => ../..

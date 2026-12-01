@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
 	"github.com/nats-io/nats.go"
 	"github.com/stretchr/testify/assert"
 )
 
 func TestNats(t *testing.T) {
-	k := koanf.NewWithConf(koanf.Conf{})
+	k := ophio.NewWithConf(ophio.Conf{})
 
 	nc, err := nats.Connect(testNatsURL)
 	if err != nil {

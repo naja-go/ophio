@@ -5,15 +5,15 @@ import (
 	"log"
 	"os"
 
-	"github.com/knadh/koanf/parsers/toml"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/providers/posflag"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/toml"
+	"github.com/naja-go/ophio/providers/file"
+	"github.com/naja-go/ophio/providers/posflag"
 	flag "github.com/spf13/pflag"
 )
 
-// Global koanf instance. Use "." as the key path delimiter. This can be "/" or any character.
-var k = koanf.New(".")
+// Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
+var k = ophio.New(".")
 
 func main() {
 	// Use the POSIX compliant pflag lib instead of Go's flag lib.
@@ -22,7 +22,7 @@ func main() {
 		fmt.Println(f.FlagUsages())
 		os.Exit(0)
 	}
-	// Path to one or more config files to load into koanf along with some config params.
+	// Path to one or more config files to load into ophio along with some config params.
 	f.StringSlice("conf", []string{"mock/mock.toml"}, "path to one or more .toml config files")
 	f.String("time", "2020-01-01", "a time string")
 	f.String("type", "xxx", "type of the app")
@@ -39,7 +39,7 @@ func main() {
 	// "time" and "type" may have been loaded from the config file, but
 	// they can still be overridden with the values from the command line.
 	// The bundled posflag.Provider takes a flagset from the spf13/pflag lib.
-	// Passing the Koanf instance to posflag helps it deal with default command
+	// Passing the Ophio instance to posflag helps it deal with default command
 	// line flag values that are not present in conf maps from previously loaded
 	// providers.
 	if err := k.Load(posflag.Provider(f, ".", k), nil); err != nil {

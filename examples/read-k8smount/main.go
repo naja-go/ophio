@@ -8,11 +8,11 @@ import (
 	"os/signal"
 	"strings"
 
-	"github.com/knadh/koanf/providers/k8smount"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/providers/k8smount"
 )
 
-var k = koanf.New(".")
+var k = ophio.New(".")
 
 func main() {
 	p := k8smount.Provider("../../providers/k8smount/mock/mount", ".", k8smount.Opt{

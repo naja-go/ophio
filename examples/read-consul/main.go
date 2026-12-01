@@ -7,16 +7,16 @@ import (
 	"strings"
 
 	"github.com/hashicorp/consul/api"
-	"github.com/knadh/koanf/parsers/json"
-	"github.com/knadh/koanf/providers/consul/v2"
-	"github.com/knadh/koanf/providers/file"
-	"github.com/knadh/koanf/v2"
+	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/parsers/json"
+	"github.com/naja-go/ophio/providers/consul"
+	"github.com/naja-go/ophio/providers/file"
 )
 
 var (
-	kData  = koanf.New(".")
-	kReq   = koanf.New(".")
-	kCheck = koanf.New(".")
+	kData  = ophio.New(".")
+	kReq   = ophio.New(".")
+	kCheck = ophio.New(".")
 )
 
 func main() {
