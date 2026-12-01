@@ -3,7 +3,7 @@ module github.com/naja-go/ophio/providers/env
 go 1.23.0
 
 require (
-	github.com/naja-go/ophio/maps v0.0.0-00010101000000-000000000000
+	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 	github.com/stretchr/testify v1.8.4
 )
 
