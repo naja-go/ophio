@@ -116,9 +116,11 @@ func (p *Posflag) Read() (map[string]any, error) {
 			return
 		}
 
-		// If the default value of the flag was never changed by the user,
-		// it should not override the value in the conf map (if it exists in the first place).
-		if !f.Changed {
+		// A flag whose value came from the command line or from a gpflag
+		// binding takes precedence over the conf map. A flag that still holds
+		// its default value does not override the value in the conf map (if it
+		// exists in the first place).
+		if !f.Changed && f.Source() == gpflag.SourceDefault {
 			if p.op != nil {
 				if p.op.Exists(key) {
 					return
