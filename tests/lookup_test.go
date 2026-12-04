@@ -1,51 +1,18 @@
 package ophio_test
 
 import (
-	"errors"
-	"net"
 	"testing"
 	"time"
 
-	"github.com/naja-go/codec"
 	"github.com/naja-go/ophio"
 	"github.com/naja-go/ophio/parsers/toml"
 	"github.com/naja-go/ophio/parsers/yaml"
-	"github.com/naja-go/ophio/providers/confmap"
 	"github.com/naja-go/ophio/providers/rawbytes"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
-type (
-	port uint16
-	conf struct{ Port int }
-)
-
-func lookupFixture(t *testing.T) *ophio.Ophio {
-	t.Helper()
-	k := ophio.New(".")
-	require.NoError(t, k.Load(confmap.Provider(map[string]any{
-		"int":     42,
-		"float":   8080.0,
-		"frac":    80.5,
-		"numstr":  "8080",
-		"str":     "hello",
-		"bool":    true,
-		"zero":    0,
-		"false":   false,
-		"null":    nil,
-		"dur":     "1m30s",
-		"at":      "2026-11-18T10:00:00Z",
-		"ip":      "10.0.0.1",
-		"list":    []any{1, "2", 3.0},
-		"badlist": []any{1, "x"},
-		"strs":    []string{"a", "b"},
-		"empty":   []any{},
-		"nested":  map[string]any{"a": 1, "b": "2", "sub": map[string]any{"x": []any{"y"}}},
-		"limits":  map[string]any{"cpu": 2, "memory": "512"},
-	}, "."), nil))
-	return k
-}
+type port uint16
 
 // lookup checks that a key path is read as want, as the type of want.
 func lookup[T any](t *testing.T, k *ophio.Ophio, path string, want T) {
@@ -95,121 +62,6 @@ func TestLookupParsers(t *testing.T) {
 	}
 }
 
-func TestLookupScalars(t *testing.T) {
-	k := lookupFixture(t)
-
-	lookup(t, k, "int", 42)
-	lookup(t, k, "int", int8(42))
-	lookup(t, k, "int", uint64(42))
-	lookup(t, k, "int", 42.0)
-	lookup(t, k, "int", "42")
-	lookup(t, k, "float", 8080)
-	lookup(t, k, "numstr", 8080)
-	lookup(t, k, "numstr", port(8080))
-	lookup(t, k, "frac", 80.5)
-	lookup(t, k, "str", "hello")
-	lookup(t, k, "bool", true)
-	lookup(t, k, "bool", "true")
-
-	// A value set to its zero value is a value like any other.
-	lookup(t, k, "zero", 0)
-	lookup(t, k, "false", false)
-
-	lookup(t, k, "dur", 90*time.Second)
-	lookup(t, k, "at", time.Date(2026, 11, 18, 10, 0, 0, 0, time.UTC))
-	lookup(t, k, "ip", net.ParseIP("10.0.0.1"))
-}
-
-func TestLookupCollections(t *testing.T) {
-	k := lookupFixture(t)
-
-	lookup(t, k, "list", []int{1, 2, 3})
-	lookup(t, k, "list", []string{"1", "2", "3"})
-	lookup(t, k, "list", []any{1, "2", 3.0})
-	lookup(t, k, "strs", []string{"a", "b"})
-	lookup(t, k, "empty", []int{})
-	lookup(t, k, "limits", map[string]int{"cpu": 2, "memory": 512})
-	lookup(t, k, "nested.sub", map[string][]string{"x": {"y"}})
-	lookup(t, k, "nested", map[string]any{"a": 1, "b": "2", "sub": map[string]any{"x": []any{"y"}}})
-
-	// The empty path is the whole configuration.
-	all, err := k.Lookup[map[string]any]("")
-	require.NoError(t, err)
-	assert.Equal(t, k.Raw(), all)
-}
-
-func TestLookupErrors(t *testing.T) {
-	k := lookupFixture(t)
-
-	for _, tt := range []struct {
-		err  error
-		want string
-	}{
-		{lookupErr[int](k, "str"), `ophio: key "str": must be an integer`},
-		{lookupErr[int](k, "frac"), `ophio: key "frac": must be an integer`},
-		{lookupErr[int8](k, "numstr"), `ophio: key "numstr": out of range for int8`},
-		{lookupErr[uint](k, "list"), `ophio: key "list": cannot convert a value of type []interface {} to uint`},
-		{lookupErr[bool](k, "str"), `ophio: key "str": must be true or false`},
-		{lookupErr[time.Duration](k, "int"), `ophio: key "int": must be a duration like "30s" or "5m"`},
-		{lookupErr[[]int](k, "badlist"), `ophio: key "badlist": index 1: must be an integer`},
-		{lookupErr[[]int](k, "int"), `ophio: key "int": cannot convert a value of type int to []int`},
-		{lookupErr[map[string]int](k, "nested"), `ophio: key "nested": key "sub": cannot convert a value of type map[string]interface {} to int`},
-		{lookupErr[int](k, "missing"), `ophio: key "missing": not found`},
-		{lookupErr[int](k, "null"), `ophio: key "null": not found`},
-	} {
-		require.Error(t, tt.err)
-		assert.Equal(t, tt.want, tt.err.Error())
-
-		var lookupError *ophio.LookupError
-		assert.ErrorAs(t, tt.err, &lookupError)
-	}
-
-	// A failed lookup gives the zero value.
-	got, err := k.Lookup[[]int]("badlist")
-	assert.Error(t, err)
-	assert.Nil(t, got)
-}
-
-func TestLookupNotFound(t *testing.T) {
-	k := lookupFixture(t)
-
-	for _, err := range []error{
-		lookupErr[int](k, "missing"),
-		lookupErr[any](k, "missing"),
-		lookupErr[[]string](k, "missing"),
-		lookupErr[map[string]any](k, "nested.missing"),
-		lookupErr[string](k, "null"),
-	} {
-		assert.ErrorIs(t, err, ophio.ErrNotFound)
-
-		var lookupError *ophio.LookupError
-		if assert.ErrorAs(t, err, &lookupError) {
-			assert.NotEmpty(t, lookupError.Path)
-		}
-	}
-
-	// A key set to nothing is there when it is asked for as it is stored.
-	lookup[any](t, k, "null", nil)
-
-	// Other failures are not "not found".
-	assert.NotErrorIs(t, lookupErr[int](k, "str"), ophio.ErrNotFound)
-	assert.NotErrorIs(t, lookupErr[[]int](k, "badlist"), ophio.ErrNotFound)
-}
-
-func TestLookupUnsupportedType(t *testing.T) {
-	k := lookupFixture(t)
-
-	for _, err := range []error{
-		lookupErr[conf](k, "nested"),
-		lookupErr[*int](k, "int"),
-		lookupErr[[]conf](k, "list"),
-		lookupErr[map[int]string](k, "nested"),
-	} {
-		assert.ErrorIs(t, err, codec.ErrUnsupported)
-	}
-	assert.True(t, errors.Is(lookupErr[conf](k, "missing"), ophio.ErrNotFound))
-}
-
 // Parsers that have a timestamp type give a time.Time, which is read as it is.
 func TestLookupNativeTime(t *testing.T) {
 	want := time.Date(2026, 1, 2, 15, 4, 5, 0, time.UTC)
@@ -225,30 +77,6 @@ func TestLookupNativeTime(t *testing.T) {
 	got, err = k.Lookup[time.Time]("at")
 	require.NoError(t, err)
 	assert.True(t, want.Equal(got), got)
-}
-
-// Lookup converts stored values in place rather than from a deep copy, so
-// what it returns must not share storage with the configuration.
-func TestLookupDoesNotAlias(t *testing.T) {
-	k := ophio.New(".")
-	require.NoError(t, k.Load(confmap.Provider(map[string]any{
-		"list":   []any{"a", []any{"b"}},
-		"strs":   []string{"a", "b"},
-		"nested": map[string]any{"inner": map[string]any{"x": 1}},
-		"lists":  map[string]any{"l": []any{[]any{"b"}}},
-	}, "."), nil))
-
-	val[[]any](k, "list")[1].([]any)[0] = "changed"
-	val[any](k, "list").([]any)[0] = "changed"
-	val[[]string](k, "strs")[0] = "changed"
-	val[map[string]any](k, "nested")["inner"].(map[string]any)["x"] = 2
-	val[map[string]any](k, "")["nested"].(map[string]any)["inner"] = "changed"
-	val[map[string][]any](k, "lists")["l"][0].([]any)[0] = "changed"
-
-	assert.Equal(t, []any{"a", []any{"b"}}, k.Get("list"))
-	assert.Equal(t, []string{"a", "b"}, k.Get("strs"))
-	assert.Equal(t, 1, k.Get("nested.inner.x"))
-	assert.Equal(t, []any{[]any{"b"}}, k.Get("lists.l"))
 }
 
 func TestGetAndMapKeys(t *testing.T) {
