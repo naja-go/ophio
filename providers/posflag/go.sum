@@ -2,5 +2,7 @@ github.com/mitchellh/copystructure v1.2.0 h1:vpKXTN4ewci03Vljg/q9QvCGUDttBOGBIa1
 github.com/mitchellh/copystructure v1.2.0/go.mod h1:qLl+cE2AmVv+CoeAwDPye/v+N2HKCj9FbZEVFJRxO9s=
 github.com/mitchellh/reflectwalk v1.0.2 h1:G2LzWKi524PWgd3mLHV8Y5k7s6XUvT0Gef6zxSIeXaQ=
 github.com/mitchellh/reflectwalk v1.0.2/go.mod h1:mSTlrgnPZtwu0c4WaC2kGObEpuNDbx0jmZXqmk4esnw=
-github.com/spf13/pflag v1.0.6 h1:jFzHGLGAlb3ruxLB8MhbI6A8+AQX/2eW4qeyNZXNp2o=
-github.com/spf13/pflag v1.0.6/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3An2Bg=
+github.com/naja-go/codec v0.0.0-20261201173047-f87873557a3f h1:tUiAe4C9x4JyA4wsFTj2Xdh8wgn1E6CtZqXq1gfTaLA=
+github.com/naja-go/codec v0.0.0-20261201173047-f87873557a3f/go.mod h1:amDiAuT1CB+TCE5vDSlKXDzWCv2gNqGa3Se+JAVPzyE=
+github.com/naja-go/gpflag v0.0.0-20261201173932-3bc96bb2d61d h1:hn1kgCWjvIn0BObY07N+W0xmOn9WD2zsdNFEGfaAOb8=
+github.com/naja-go/gpflag v0.0.0-20261201173932-3bc96bb2d61d/go.mod h1:r8v9xlT7cvxZOdc+/YRBquSOk+LOBWdwtbn/zGpq9oI=

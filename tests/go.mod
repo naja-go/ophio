@@ -23,6 +23,7 @@ replace (
 
 require (
 	github.com/go-viper/mapstructure/v2 v2.4.0
+	github.com/naja-go/gpflag v0.0.0-20261201173932-3bc96bb2d61d
 	github.com/naja-go/ophio v0.0.0-00010101000000-000000000000
 	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 	github.com/naja-go/ophio/parsers/dotenv v0.0.0-00010101000000-000000000000
@@ -39,7 +40,6 @@ require (
 	github.com/naja-go/ophio/providers/posflag v0.0.0-00010101000000-000000000000
 	github.com/naja-go/ophio/providers/rawbytes v0.0.0-00010101000000-000000000000
 	github.com/naja-go/ophio/providers/structs v0.0.0-00010101000000-000000000000
-	github.com/spf13/pflag v1.0.6
 	github.com/stretchr/testify v1.9.0
 )
 
