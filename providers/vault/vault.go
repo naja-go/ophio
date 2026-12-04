@@ -44,9 +44,9 @@ type Config struct {
 
 	// ExcludeMeta states whether the secret should be returned with its metadata.
 	// If ExcludeMeta is true, no metadata will be returned, and the data can be
-	// accessed as `k.String("key")`. If set to false, the value for data `key`
-	// and the metadata `version` can be accessed as `k.String("data.key")` and
-	// `k.Int("metadata.version")`.
+	// accessed as `k.Lookup[string]("key")`. If set to false, the value for data `key`
+	// and the metadata `version` can be accessed as `k.Lookup[string]("data.key")` and
+	// `k.Lookup[int]("metadata.version")`.
 	ExcludeMeta bool
 }
 

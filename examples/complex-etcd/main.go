@@ -42,7 +42,7 @@ func main() {
 	keysData := kData.Keys()
 	for i := range keysData {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second*2)
-		_, err := cli.Put(ctx, keysData[i], kData.String(keysData[i]))
+		_, err := cli.Put(ctx, keysData[i], str(kData, keysData[i]))
 		cancel()
 
 		if err != nil {
@@ -90,7 +90,7 @@ func main() {
 		return
 	}
 
-	if strings.Compare(sVal, kCheck.String(kCheck.Keys()[0])) != 0 {
+	if strings.Compare(sVal, str(kCheck, kCheck.Keys()[0])) != 0 {
 		fmt.Printf("Single key: value comparison FAILED\n")
 		return
 	}
@@ -135,7 +135,7 @@ func main() {
 			return
 		}
 
-		if strings.Compare(kReq.String(keysReq[i]), kCheck.String(keysCheck[i])) != 0 {
+		if strings.Compare(str(kReq, keysReq[i]), str(kCheck, keysCheck[i])) != 0 {
 			fmt.Printf("First request: value comparison FAILED\n")
 			return
 		}
@@ -183,7 +183,7 @@ func main() {
 			return
 		}
 
-		if strings.Compare(kReq.String(keysReq[i]), kCheck.String(keysCheck[i])) != 0 {
+		if strings.Compare(str(kReq, keysReq[i]), str(kCheck, keysCheck[i])) != 0 {
 			fmt.Printf("Second request: value comparison FAILED\n")
 			return
 		}
@@ -233,7 +233,7 @@ func main() {
 			return
 		}
 
-		if strings.Compare(kReq.String(keysReq[i]), kCheck.String(keysCheck[i])) != 0 {
+		if strings.Compare(str(kReq, keysReq[i]), str(kCheck, keysCheck[i])) != 0 {
 			fmt.Printf("Third request: value comparison FAILED\n")
 			return
 		}
@@ -271,7 +271,7 @@ func main() {
 		}
 
 		kCheck.Load(provider, nil)
-		changedC <- kCheck.String(string(event.(*clientv3.Event).Kv.Key))
+		changedC <- str(kCheck, string(event.(*clientv3.Event).Kv.Key))
 	})
 
 	var newVal string = "Brian"
@@ -300,4 +300,10 @@ func main() {
 	fmt.Printf("Watch test passed.\n")
 
 	fmt.Printf("ALL TESTS PASSED\n")
+}
+
+// str returns the string at key, or "" if there is none.
+func str(k *ophio.Ophio, key string) string {
+	s, _ := k.Lookup[string](key)
+	return s
 }

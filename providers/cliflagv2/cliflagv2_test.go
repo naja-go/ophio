@@ -55,7 +55,7 @@ func TestCliFlag(t *testing.T) {
 
 					fmt.Printf("k.All(): %v\n", k.All())
 
-					require.Equal(t, k.String("testing.x.lol"), "dsf")
+					require.Equal(t, k.Get("testing.x.lol"), "dsf")
 					return nil
 				},
 				Flags: []cli.Flag{

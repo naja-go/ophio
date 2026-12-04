@@ -115,9 +115,9 @@ func TestReadDelim(t *testing.T) {
 
 	k := ophio.New(".")
 	require.NoError(t, k.Load(p, nil))
-	assert.Equal(t, "localhost", k.String("db.host"))
-	assert.Equal(t, "s3cr3t", k.String("db.password"))
-	assert.Equal(t, "abc", k.String("api-key"))
+	assert.Equal(t, "localhost", k.Get("db.host"))
+	assert.Equal(t, "s3cr3t", k.Get("db.password"))
+	assert.Equal(t, "abc", k.Get("api-key"))
 }
 
 func TestReadFlatPaths(t *testing.T) {

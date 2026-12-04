@@ -33,7 +33,7 @@ func main() {
 
 	keysData := kData.Keys()
 	for _, key := range keysData {
-		newPair := &api.KVPair{Key: key, Value: []byte(kData.String(key))}
+		newPair := &api.KVPair{Key: key, Value: []byte(str(kData, key))}
 		_, err = kv.Put(newPair, nil)
 
 		if err != nil {
@@ -78,7 +78,7 @@ func main() {
 		return
 	}
 
-	if strings.Compare(sVal, kCheck.String(kCheck.Keys()[0])) != 0 {
+	if strings.Compare(sVal, str(kCheck, kCheck.Keys()[0])) != 0 {
 		fmt.Printf("Single key: value comparison FAILED\n")
 		return
 	}
@@ -122,7 +122,7 @@ func main() {
 			return
 		}
 
-		if strings.Compare(kReq.String(keysReq[i]), kCheck.String(keysCheck[i])) != 0 {
+		if strings.Compare(str(kReq, keysReq[i]), str(kCheck, keysCheck[i])) != 0 {
 			fmt.Printf("First request: value comparison FAILED\n")
 			return
 		}
@@ -166,7 +166,7 @@ func main() {
 		if strings.Compare(keysReq[i], keysCheck[i]) != 0 {
 		}
 
-		if strings.Compare(kReq.String(keysReq[i]), kCheck.String(keysCheck[i])) != 0 {
+		if strings.Compare(str(kReq, keysReq[i]), str(kCheck, keysCheck[i])) != 0 {
 			fmt.Printf("Second request: value comparison FAILED\n")
 			return
 		}
@@ -205,12 +205,12 @@ func main() {
 		return
 	}
 
-	if sFlags != uint64(kCheck.Int64("parent1.Flags")) {
+	if sFlags != flags(kCheck, "parent1.Flags") {
 		fmt.Printf("Single detailed key: flags (metadata: age) comparison FAILED\n")
 		return
 	}
 
-	if strings.Compare(sVal, kCheck.String("parent1.Value")) != 0 {
+	if strings.Compare(sVal, str(kCheck, "parent1.Value")) != 0 {
 		fmt.Printf("Single detailed key: value comparison FAILED\n")
 		return
 	}
@@ -240,12 +240,12 @@ func main() {
 		return
 	}
 
-	if sFlags != uint64(kCheck.Int64("parent1.Flags")) {
+	if sFlags != flags(kCheck, "parent1.Flags") {
 		fmt.Printf("Single detailed key: flags (metadata: age) comparison FAILED\n")
 		return
 	}
 
-	if strings.Compare(sVal, kCheck.String("parent1.Value")) != 0 {
+	if strings.Compare(sVal, str(kCheck, "parent1.Value")) != 0 {
 		fmt.Printf("Single key: value comparison FAILED\n")
 		return
 	}
@@ -253,12 +253,12 @@ func main() {
 	sFlags = uint64(0)
 	sVal = "mother"
 
-	if sFlags != uint64(kCheck.Int64("parent2.Flags")) {
+	if sFlags != flags(kCheck, "parent2.Flags") {
 		fmt.Printf("Single detailed key: flags (metadata: age) comparison FAILED\n")
 		return
 	}
 
-	if strings.Compare(sVal, kCheck.String("parent2.Value")) != 0 {
+	if strings.Compare(sVal, str(kCheck, "parent2.Value")) != 0 {
 		fmt.Printf("Single key: value comparison FAILED\n")
 		return
 	}
@@ -282,7 +282,7 @@ func main() {
 
 	// Getting the old value
 	kCheck.Load(provider, nil)
-	oldVal := kCheck.String("parent1")
+	oldVal := str(kCheck, "parent1")
 
 	changedC := make(chan string, 1)
 
@@ -294,8 +294,8 @@ func main() {
 
 		kCheck.Load(provider, nil)
 		// skip the first call
-		if strings.Compare(oldVal, kCheck.String("parent1")) != 0 {
-			changedC <- kCheck.String("parent1")
+		if strings.Compare(oldVal, str(kCheck, "parent1")) != 0 {
+			changedC <- str(kCheck, "parent1")
 		}
 	})
 
@@ -314,4 +314,16 @@ func main() {
 	fmt.Printf("Watch test passed.\n")
 
 	fmt.Printf("ALL TESTS PASSED\n")
+}
+
+// str returns the string at key, or "" if there is none.
+func str(k *ophio.Ophio, key string) string {
+	s, _ := k.Lookup[string](key)
+	return s
+}
+
+// flags returns the unsigned integer at key, or 0 if there is none.
+func flags(k *ophio.Ophio, key string) uint64 {
+	n, _ := k.Lookup[uint64](key)
+	return n
 }

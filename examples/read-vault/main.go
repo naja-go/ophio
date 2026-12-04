@@ -22,7 +22,7 @@ func main() {
 
 		// If this is set to false, then `data` and `metadata` keys
 		// from Vault are fetched. All config is then accessed as
-		// k.String("data.YOUR_KEY") etc. instead of k.String("YOUR_KEY").
+		// k.Get("data.YOUR_KEY") etc. instead of k.Get("YOUR_KEY").
 		ExcludeMeta: true,
 	})
 	if err != nil {
@@ -33,6 +33,6 @@ func main() {
 		log.Fatalf("error loading config: %v", err)
 	}
 
-	fmt.Println("database's host is = ", k.String("database.host"))
-	fmt.Println("database's port is = ", k.Int("database.port"))
+	fmt.Println("database's host is = ", k.Get("database.host"))
+	fmt.Println("database's port is = ", k.Get("database.port"))
 }

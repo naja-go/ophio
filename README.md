@@ -39,6 +39,7 @@ go get -u github.com/naja-go/ophio/parsers/toml
 ### Contents
 
 - [Concepts](#concepts)
+- [Reading typed values](#reading-typed-values)
 - [Reading config from files](#reading-config-from-files)
 - [Watching file for changes](#watching-file-for-changes)
 - [Reading from command line](#reading-from-command-line)
@@ -60,6 +61,47 @@ go get -u github.com/naja-go/ophio/parsers/toml
 - Configuration from multiple sources can be loaded and merged into a ophio instance, for example, load from a file first and override certain values with flags from the command line.
 
 With these two interface implementations, ophio can obtain configuration in any format from any source, parse it, and make it available to an application.
+
+### Reading typed values
+
+`Lookup[T]` reads the value at a key path as a `T`, or says why it cannot.
+
+```go
+port, err := k.Lookup[int]("server.port")
+name, err := k.Lookup[string]("server.name")
+timeout, err := k.Lookup[time.Duration]("server.timeout") // "30s", "1h30m"
+started, err := k.Lookup[time.Time]("server.started")     // RFC 3339
+hosts, err := k.Lookup[[]string]("server.hosts")
+limits, err := k.Lookup[map[string]int64]("limits")
+
+// Sized and named types work too.
+type Port uint16
+p, err := k.Lookup[Port]("server.port")
+```
+
+`T` can be a bool, string, integer, float or complex number type (including named types), `time.Duration`, `time.Time`, `net.IP`, `net.IPMask`, `net.IPNet`, any type that implements `encoding.TextUnmarshaler`, `any`, or a slice or string-keyed map of those, nested to any depth. Use `Unmarshal` for structs.
+
+Nothing is guessed. A value that is not a `T` is an error, never a silent zero:
+
+```go
+_, err := k.Lookup[int]("server.name")
+// ophio: key "server.name": must be an integer
+
+_, err = k.Lookup[int]("server.prot")
+// ophio: key "server.prot": not found
+
+// A key that may be left out.
+port, err := k.Lookup[int]("server.port")
+if errors.Is(err, ophio.ErrNotFound) {
+	port = 8080
+} else if err != nil {
+	log.Fatal(err)
+}
+```
+
+Values are converted by [naja-go/codec](https://github.com/naja-go/codec), by the same rules that [gpflag](https://github.com/naja-go/gpflag) parses a command-line flag with. A value converts exactly as its text would parse: the string `"8080"`, the integer `8080` and the float `8080.0` are all the int `8080`, while `80.5` and `"http"` are not.
+
+`Get()` returns the value as it is stored, or nil if there is none.
 
 ### Reading config from files
 
@@ -88,8 +130,8 @@ func main() {
 	// Load YAML config and merge into the previously loaded config (because we can).
 	k.Load(file.Provider("mock/mock.yml"), yaml.Parser())
 
-	fmt.Println("parent's name is = ", k.String("parent1.name"))
-	fmt.Println("parent's ID is = ", k.Int("parent1.id"))
+	fmt.Println("parent's name is = ", k.Get("parent1.name"))
+	fmt.Println("parent's ID is = ", k.Get("parent1.id"))
 }
 
 ```
@@ -129,8 +171,8 @@ func main() {
 	// Load YAML config and merge into the previously loaded config (because we can).
 	k.Load(file.Provider("mock/mock.yml"), yaml.Parser())
 
-	fmt.Println("parent's name is = ", k.String("parent1.name"))
-	fmt.Println("parent's ID is = ", k.Int("parent1.id"))
+	fmt.Println("parent's name is = ", k.Get("parent1.name"))
+	fmt.Println("parent's ID is = ", k.Get("parent1.id"))
 
 	// Watch the file and get a callback on change. The callback can do whatever,
 	// like re-load the configuration.
@@ -216,7 +258,7 @@ func main() {
 		log.Fatalf("error loading config: %v", err)
 	}
 
-	fmt.Println("time is = ", k.String("time"))
+	fmt.Println("time is = ", k.Get("time"))
 }
 ```
 
@@ -269,9 +311,9 @@ func main() {
 		},
 	}), nil)
 
-	fmt.Println("name is =", k.String("parent1.child1.name"))
-	fmt.Println("time is =", k.Time("time", time.DateOnly))
-	fmt.Println("ids are =", k.Strings("parent1.child1.grandchild1.ids"))
+	fmt.Println("name is =", k.Get("parent1.child1.name"))
+	fmt.Println("time is =", k.Get("time"))
+	fmt.Println("ids are =", k.Get("parent1.child1.grandchild1.ids"))
 }
 ```
 
@@ -311,15 +353,17 @@ var k = ophio.New(".")
 func main() {
 	b := []byte(`{"type": "rawbytes", "parent1": {"child1": {"type": "rawbytes"}}}`)
 	k.Load(rawbytes.Provider(b), json.Parser())
-	fmt.Println("type is = ", k.String("parent1.child1.type"))
+	fmt.Println("type is = ", k.Get("parent1.child1.type"))
 }
 ```
 
 ### Unmarshalling and marshalling
 
-Duration strings used by `Duration()`, `MustDuration()`, and default unmarshalling
-into `time.Duration` fields support Go's duration units plus `d` for fixed 24-hour
-days. For example, `2d`, `1.5d`, and `1d12h` represent 48, 36, and 36 hours.
+Duration strings unmarshalled into `time.Duration` fields by default support
+Go's duration units plus `d` for fixed 24-hour days. For example, `2d`, `1.5d`,
+and `1d12h` represent 48, 36, and 36 hours. `Lookup[time.Duration]` takes Go's
+duration units only.
+
 `Parser`s can be used to unmarshal and scan the values in an Ophio instance into a struct based on the field tags, and to marshal an Ophio instance back into serialized bytes, for example to JSON or YAML files
 
 ```go
@@ -487,8 +531,8 @@ func main() {
 	// Load YAML config and merge into the previously loaded config (because we can).
 	k.Load(file.Provider("mock/mock.yml"), yaml.Parser())
 
-	fmt.Println("parent's name is = ", k.String("parent1.name"))
-	fmt.Println("parent's ID is = ", k.Int("parent1.id"))
+	fmt.Println("parent's name is = ", k.Get("parent1.name"))
+	fmt.Println("parent's ID is = ", k.Get("parent1.id"))
 }
 ```
 
@@ -552,7 +596,7 @@ func main() {
 		},
 	}, "ophio"), nil)
 
-	fmt.Printf("name is = `%s`\n", k.String("parent1.child1.name"))
+	fmt.Printf("name is = `%s`\n", k.Get("parent1.child1.name"))
 }
 ```
 ### Merge behavior

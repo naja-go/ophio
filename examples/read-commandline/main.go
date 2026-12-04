@@ -46,5 +46,5 @@ func main() {
 		log.Fatalf("error loading config: %v", err)
 	}
 
-	fmt.Println("time is = ", k.String("time"))
+	fmt.Println("time is = ", k.Get("time"))
 }
