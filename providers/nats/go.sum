@@ -21,8 +21,8 @@ github.com/mitchellh/copystructure v1.2.0 h1:vpKXTN4ewci03Vljg/q9QvCGUDttBOGBIa1
 github.com/mitchellh/copystructure v1.2.0/go.mod h1:qLl+cE2AmVv+CoeAwDPye/v+N2HKCj9FbZEVFJRxO9s=
 github.com/mitchellh/reflectwalk v1.0.2 h1:G2LzWKi524PWgd3mLHV8Y5k7s6XUvT0Gef6zxSIeXaQ=
 github.com/mitchellh/reflectwalk v1.0.2/go.mod h1:mSTlrgnPZtwu0c4WaC2kGObEpuNDbx0jmZXqmk4esnw=
-github.com/naja-go/codec v0.0.0-20261201173047-f87873557a3f h1:tUiAe4C9x4JyA4wsFTj2Xdh8wgn1E6CtZqXq1gfTaLA=
-github.com/naja-go/codec v0.0.0-20261201173047-f87873557a3f/go.mod h1:amDiAuT1CB+TCE5vDSlKXDzWCv2gNqGa3Se+JAVPzyE=
+github.com/naja-go/codec v0.0.0-20261204173836-387c99432f67 h1:52xFVn0VNT6rHvcHVUP3DuNGbmAnkLX+Hi/NHu2Fn2A=
+github.com/naja-go/codec v0.0.0-20261204173836-387c99432f67/go.mod h1:amDiAuT1CB+TCE5vDSlKXDzWCv2gNqGa3Se+JAVPzyE=
 github.com/nats-io/jwt/v2 v2.8.0 h1:K7uzyz50+yGZDO5o772eRE7atlcSEENpL7P+b74JV1g=
 github.com/nats-io/jwt/v2 v2.8.0/go.mod h1:me11pOkwObtcBNR8AiMrUbtVOUGkqYjMQZ6jnSdVUIA=
 github.com/nats-io/nats-server/v2 v2.11.12 h1:jGDXTkcjqQ5fCRstwIxvv1K0RHfftFUoSCT/iIZcqOc=

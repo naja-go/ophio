@@ -14,6 +14,7 @@ import (
 type (
 	port uint16
 	conf struct{ Port int }
+	tree []tree
 )
 
 // mapProvider is a Provider of a nested config map.
@@ -213,6 +214,7 @@ func TestLookupUnsupportedType(t *testing.T) {
 		lookupErr[*int](t, k, "int"),
 		lookupErr[[]conf](t, k, "list"),
 		lookupErr[map[int]string](t, k, "nested"),
+		lookupErr[tree](t, k, "list"),
 	} {
 		if !errors.Is(err, codec.ErrUnsupported) {
 			t.Errorf("error = %v, want it to wrap codec.ErrUnsupported", err)
