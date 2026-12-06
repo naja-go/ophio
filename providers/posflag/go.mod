@@ -3,7 +3,7 @@ module github.com/naja-go/ophio/providers/posflag
 go 1.27
 
 require (
-	github.com/naja-go/gpflag v0.0.0-20261206132750-41ed79d45e92
+	github.com/naja-go/gpflag v0.0.0-20261206140529-7f2a6125bc98
 	github.com/naja-go/ophio v0.0.0-20261204175619-cb57dfb8c177
 	github.com/naja-go/ophio/maps v0.0.0-20261201141546-280266da33cb
 )
