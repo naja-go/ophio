@@ -120,7 +120,7 @@ func (p *Posflag) Read() (map[string]any, error) {
 		// binding takes precedence over the conf map. A flag that still holds
 		// its default value does not override the value in the conf map (if it
 		// exists in the first place).
-		if !f.Changed && f.Source() == gpflag.SourceDefault {
+		if f.Source() == gpflag.SourceDefault {
 			if p.op != nil {
 				if p.op.Exists(key) {
 					return

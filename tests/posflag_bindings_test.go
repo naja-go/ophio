@@ -1,10 +1,11 @@
-package posflag
+package ophio_test
 
 import (
 	"testing"
 
 	"github.com/naja-go/gpflag"
 	"github.com/naja-go/ophio"
+	"github.com/naja-go/ophio/providers/posflag"
 )
 
 // portSet builds a flag set holding one int flag, port, with a default of 8080.
@@ -36,7 +37,7 @@ func loadFlags(t *testing.T, args []string, fs *gpflag.FlagSet, cfg map[string]a
 			t.Fatalf("Set(%q, %v): %v", key, val, err)
 		}
 	}
-	if err := k.Load(Provider(fs, ".", k), nil); err != nil {
+	if err := k.Load(posflag.Provider(fs, ".", k), nil); err != nil {
 		t.Fatalf("Load: %v", err)
 	}
 	return k
@@ -174,8 +175,8 @@ func TestReadSource(t *testing.T) {
 				t.Fatalf("Parse: %v", err)
 			}
 
-			for _, op := range []OphioIntf{nil, sourceStub{"port": true}} {
-				mp, err := Provider(fs, ".", op).Read()
+			for _, op := range []posflag.OphioIntf{nil, sourceStub{"port": true}} {
+				mp, err := posflag.Provider(fs, ".", op).Read()
 				if err != nil {
 					t.Fatalf("Read: %v", err)
 				}
@@ -199,7 +200,7 @@ func TestReadCallback(t *testing.T) {
 
 	op := sourceStub{"port": true}
 
-	withValue, err := ProviderWithValue(fs, ".", op, func(key, value string) (string, any) {
+	withValue, err := posflag.ProviderWithValue(fs, ".", op, func(key, value string) (string, any) {
 		return key, value
 	}).Read()
 	if err != nil {
@@ -209,8 +210,8 @@ func TestReadCallback(t *testing.T) {
 		t.Errorf("ProviderWithValue: port = %v, want %q", got, "9999")
 	}
 
-	withFlag, err := ProviderWithFlag(fs, ".", op, func(f *gpflag.Flag) (string, any) {
-		return f.Name, FlagVal(f)
+	withFlag, err := posflag.ProviderWithFlag(fs, ".", op, func(f *gpflag.Flag) (string, any) {
+		return f.Name, posflag.FlagVal(f)
 	}).Read()
 	if err != nil {
 		t.Fatalf("Read: %v", err)

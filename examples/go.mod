@@ -8,7 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.29.14
 	github.com/aws/aws-sdk-go-v2/service/ssm v1.58.2
 	github.com/hashicorp/consul/api v1.32.0
-	github.com/naja-go/gpflag v0.0.0-20261201173932-3bc96bb2d61d
+	github.com/naja-go/gpflag v0.0.0-20261206140529-7f2a6125bc98
 	github.com/naja-go/ophio v0.0.0-20261201143152-c72b6f4c6c01
 	github.com/naja-go/ophio/parsers/huml v0.0.0-00010101000000-000000000000
 	github.com/naja-go/ophio/parsers/json v0.0.0-00010101000000-000000000000
