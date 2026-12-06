@@ -6,5 +6,5 @@ github.com/mitchellh/reflectwalk v1.0.2 h1:G2LzWKi524PWgd3mLHV8Y5k7s6XUvT0Gef6zx
 github.com/mitchellh/reflectwalk v1.0.2/go.mod h1:mSTlrgnPZtwu0c4WaC2kGObEpuNDbx0jmZXqmk4esnw=
 github.com/naja-go/codec v0.0.0-20261204173836-387c99432f67 h1:52xFVn0VNT6rHvcHVUP3DuNGbmAnkLX+Hi/NHu2Fn2A=
 github.com/naja-go/codec v0.0.0-20261204173836-387c99432f67/go.mod h1:amDiAuT1CB+TCE5vDSlKXDzWCv2gNqGa3Se+JAVPzyE=
-github.com/naja-go/gpflag v0.0.0-20261204223826-bf4ad1e028a2 h1:9SI/V2x5UC57XPFfpHxBylDxYITMBa26mn5RmLnp73Q=
-github.com/naja-go/gpflag v0.0.0-20261204223826-bf4ad1e028a2/go.mod h1:r8v9xlT7cvxZOdc+/YRBquSOk+LOBWdwtbn/zGpq9oI=
+github.com/naja-go/gpflag v0.0.0-20261206132750-41ed79d45e92 h1:wTYb50VNBAFKN0dbqMJuMzRmbpuLbFnZsRWWXBOM2ak=
+github.com/naja-go/gpflag v0.0.0-20261206132750-41ed79d45e92/go.mod h1:r8v9xlT7cvxZOdc+/YRBquSOk+LOBWdwtbn/zGpq9oI=
