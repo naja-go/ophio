@@ -203,7 +203,7 @@ func main() {
 
 ### Reading from command line
 
-The following example shows the use of `posflag.Provider`, a wrapper over the [spf13/pflag](https://github.com/spf13/pflag) library, an advanced commandline lib. For Go's built in `flag` package, use `basicflag.Provider`.
+The following example shows the use of `posflag.Provider`, a wrapper over the [naja-go/gpflag](https://github.com/naja-go/gpflag) library, a POSIX compliant commandline flag lib. For Go's built in `flag` package, use `basicflag.Provider`.
 
 ```go
 package main
@@ -213,6 +213,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/naja-go/gpflag"
 	"github.com/naja-go/ophio"
 	"github.com/naja-go/ophio/parsers/toml"
 
@@ -221,28 +222,26 @@ import (
 
 	"github.com/naja-go/ophio/providers/file"
 	"github.com/naja-go/ophio/providers/posflag"
-	flag "github.com/spf13/pflag"
 )
 
 // Global ophio instance. Use "." as the key path delimiter. This can be "/" or any character.
 var k = ophio.New(".")
 
 func main() {
-	// Use the POSIX compliant pflag lib instead of Go's flag lib.
-	f := flag.NewFlagSet("config", flag.ContinueOnError)
+	// Use the POSIX compliant gpflag lib instead of Go's flag lib.
+	f := gpflag.NewFlagSet("config", gpflag.ContinueOnError)
 	f.Usage = func() {
 		fmt.Println(f.FlagUsages())
 		os.Exit(0)
 	}
 	// Path to one or more config files to load into ophio along with some config params.
-	f.StringSlice("conf", []string{"mock/mock.toml"}, "path to one or more .toml config files")
-	f.String("time", "2020-01-01", "a time string")
-	f.String("type", "xxx", "type of the app")
+	conf := f.New("conf", []string{"mock/mock.toml"}, "path to one or more .toml config files")
+	f.New("time", "2020-01-01", "a time string")
+	f.New("type", "xxx", "type of the app")
 	f.Parse(os.Args[1:])
 
 	// Load the config files provided in the commandline.
-	cFiles, _ := f.GetStringSlice("conf")
-	for _, c := range cFiles {
+	for _, c := range *conf {
 		if err := k.Load(file.Provider(c), toml.Parser()); err != nil {
 			log.Fatalf("error loading file: %v", err)
 		}
@@ -250,7 +249,7 @@ func main() {
 
 	// "time" and "type" may have been loaded from the config file, but
 	// they can still be overridden with the values from the command line.
-	// The bundled posflag.Provider takes a flagset from the spf13/pflag lib.
+	// The bundled posflag.Provider takes a flagset from the naja-go/gpflag lib.
 	// Passing the Ophio instance to posflag helps it deal with default command
 	// line flag values that are not present in conf maps from previously loaded
 	// providers.
@@ -717,7 +716,7 @@ Install with `go get -u github.com/naja-go/ophio/providers/$provider`
 | file      | `file.Provider(filepath string)`                              | Reads a file and returns the raw bytes to be parsed.                                                                                                                                  |
 | fs      | `fs.Provider(f fs.FS, filepath string)`                              | (**Experimental**) Reads a file from fs.FS and returns the raw bytes to be parsed. The provider requires `go v1.16` or higher.                                            |
 | basicflag | `basicflag.Provider(f *flag.FlagSet, delim string)`           | Takes a stdlib `flag.FlagSet`                                                                                                                                                        |
-| posflag   | `posflag.Provider(f *pflag.FlagSet, delim string)`            | Takes an `spf13/pflag.FlagSet` (advanced POSIX compatible flags with multiple types) and provides a nested config map based on delim.                                                 |
+| posflag   | `posflag.Provider(f *gpflag.FlagSet, delim string)`            | Takes a `naja-go/gpflag.FlagSet` (POSIX compatible flags with multiple types) and provides a nested config map based on delim.                                                 |
 | env          | `env.Provider(prefix, delim string, f func(s string) string)` | Takes an optional prefix to filter env variables by, an optional function that takes and returns a string to transform env variables, and returns a nested config map based on delim. |
 | confmap   | `confmap.Provider(mp map[string]any, delim string)`   | Takes a premade `map[string]any` conf map. If delim is provided, the keys are assumed to be flattened, thus unflattened using delim.                                          |
 | structs   | `structs.Provider(s any, tag string)`                 | Takes a struct and struct tag.                                                                                                                                                        |

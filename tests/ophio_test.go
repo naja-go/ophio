@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/naja-go/gpflag"
 	"github.com/naja-go/ophio"
 	"github.com/naja-go/ophio/parsers/dotenv"
 	"github.com/naja-go/ophio/parsers/hcl"
@@ -26,7 +27,6 @@ import (
 	"github.com/naja-go/ophio/providers/file"
 	"github.com/naja-go/ophio/providers/posflag"
 	"github.com/naja-go/ophio/providers/rawbytes"
-	"github.com/spf13/pflag"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -441,19 +441,19 @@ func TestFlags(t *testing.T) {
 	assert.Nil(def.Load(file.Provider(mockJSON), json.Parser()), "error loading file")
 
 	// Override with the posflag provider.
-	f := pflag.NewFlagSet("test", pflag.ContinueOnError)
+	f := gpflag.NewFlagSet("test", gpflag.ContinueOnError)
 
 	// Key that exists in the loaded conf. Should overwrite with Set().
-	f.String("parent1.child1.type", "flag", "")
+	f.New("parent1.child1.type", "flag", "")
 	f.Set("parent1.child1.type", "flag")
-	f.StringSlice("stringslice", []string{"a", "b", "c"}, "")
-	f.IntSlice("intslice", []int{1, 2, 3}, "")
+	f.New("stringslice", []string{"a", "b", "c"}, "")
+	f.New("intslice", []int{1, 2, 3}, "")
 
 	// Key that doesn't exist in the loaded file conf. Should merge the default value.
-	f.String("flagkey", "flag", "")
+	f.New("flagkey", "flag", "")
 
 	// Key that exists in the loaded conf but no Set(). Default value shouldn't be merged.
-	f.String("parent1.name", "flag", "")
+	f.New("parent1.name", "flag", "")
 
 	// Initialize the provider with the Ophio instance passed where default values
 	// will merge if the keys are not present in the conf map.
